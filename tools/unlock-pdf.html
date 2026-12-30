@@ -20,6 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
 :root{
   color-scheme: light dark;
@@ -289,6 +290,16 @@ textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:va
 .check-list label{display:flex;align-items:center;gap:10px;background:var(--surface-2);
   border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:600}
 .check-list input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+
+.file-row{display:flex;align-items:center;gap:10px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.file-row img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.file-row .fr-info{flex:1;min-width:0}
+.file-row .fr-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-row .fr-info span{font-size:.85rem;color:var(--muted)}
+.file-row button{border:1px solid var(--line);background:var(--surface);border-radius:9px;
+  width:34px;height:34px;cursor:pointer;flex:none;font-size:1rem;line-height:1}
+.file-row button:disabled{opacity:.35;cursor:default}
 </style>
 <link rel="canonical" href="https://dhikr-labs.github.io/tools/unlock-pdf.html" />
 <link rel="alternate" hreflang="ar" href="https://dhikr-labs.github.io/tools/unlock-pdf.html" />
@@ -1127,6 +1138,146 @@ textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:va
       <div class="steps" data-steps="unlock"></div>
     </div>
 
+<!-- tools-v4 -->
+
+    <!-- MERGE / SPLIT PDF -->
+    <div class="panel tool-panel" id="panel-mergesplit" hidden>
+      <div class="seg" id="msSeg">
+        <button data-mode="merge" class="active" data-i18n="msMerge">دمج ملفات PDF</button>
+        <button data-mode="split" data-i18n="msSplit">تقسيم ملف PDF</button>
+      </div>
+      <div id="msMergeBox">
+        <div class="panel-grid">
+          <div>
+            <label class="f-label" data-i18n="msChooseMany">اختر ملفات PDF للدمج</label>
+            <div class="dropzone" id="msMergeDrop" role="button" tabindex="0">
+              <div class="dz-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></div>
+              <strong data-i18n="msDropMany">اسحب ملفات PDF هنا أو اضغط للاختيار</strong>
+              <span data-i18n="msDropSub">ملفاتك لا تغادر جهازك أبدًا — رتّبها بالأسهم قبل الدمج</span>
+            </div>
+            <input type="file" id="msMergeFile" accept="application/pdf" multiple hidden>
+            <div id="msMergeList" style="margin-top:14px"></div>
+          </div>
+          <div>
+            <button class="btn btn-primary btn-block" id="msMergeBtn" disabled data-i18n="msMergeBtn">ادمج في ملف واحد</button>
+            <div class="error" id="msMergeError"></div>
+            <div class="result" id="msMergeResult">
+              <div class="r-title" data-i18n="msMerged">تم الدمج بنجاح ✓</div>
+              <div id="msMergeResultList"></div>
+            </div>
+            <p class="hint" data-i18n="msMergeNote">يبقى النص الأصلي قابلًا للنسخ والبحث بعد الدمج، لأن الصفحات تُنسخ كما هي دون تحويلها إلى صور. الملفات المحمية بكلمة سر لا يمكن دمجها هنا.</p>
+          </div>
+        </div>
+      </div>
+      <div id="msSplitBox" hidden>
+        <div class="panel-grid">
+          <div>
+            <label class="f-label" data-i18n="msChooseOne">اختر ملف PDF للتقسيم</label>
+            <div class="dropzone" id="msSplitDrop" role="button" tabindex="0">
+              <div class="dz-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/></svg></div>
+              <strong data-i18n="msDropOne">اسحب ملف PDF هنا أو اضغط للاختيار</strong>
+              <span data-i18n="msDropSub2">ملفك لا يغادر جهازك أبدًا</span>
+            </div>
+            <input type="file" id="msSplitFile" accept="application/pdf" hidden>
+            <p class="hint num" id="msSplitMeta"></p>
+            <div class="field"><label class="f-label" data-i18n="msMode">طريقة التقسيم</label>
+              <select id="msSplitMode">
+                <option value="range" data-i18n="msModeRange">استخراج صفحات محددة في ملف واحد</option>
+                <option value="each" data-i18n="msModeEach">كل صفحة في ملف منفصل</option>
+              </select></div>
+            <div class="field" id="msRangeField"><label class="f-label" data-i18n="msRange">الصفحات المطلوبة</label>
+              <input type="text" id="msRange" dir="ltr" placeholder="1-3, 5, 8-10"></div>
+          </div>
+          <div>
+            <button class="btn btn-primary btn-block" id="msSplitBtn" disabled data-i18n="msSplitBtn">قسّم الملف الآن</button>
+            <div class="error" id="msSplitError"></div>
+            <div class="result" id="msSplitResult">
+              <div class="r-title" data-i18n="msSplitDone">تم التقسيم بنجاح ✓</div>
+              <div id="msSplitResultList"></div>
+            </div>
+            <p class="hint" data-i18n="msSplitNote">اكتب الصفحات مثل 1-3, 5 لاستخراجها في ملف واحد، أو اختر فصل كل صفحة بملف لحالها. يبقى النص الأصلي قابلًا للنسخ والبحث.</p>
+          </div>
+        </div>
+      </div>
+      <div class="steps" data-steps="mergesplit"></div>
+    </div>
+
+    <!-- IMAGES TO PDF -->
+    <div class="panel tool-panel" id="panel-imgpdf" hidden>
+      <div class="panel-grid">
+        <div>
+          <label class="f-label" data-i18n="ipChoose">اختر صورك</label>
+          <div class="dropzone" id="ipDrop" role="button" tabindex="0">
+            <div class="dz-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5L5 21"/></svg></div>
+            <strong data-i18n="ipDrop">اسحب صورك هنا أو اضغط للاختيار</strong>
+            <span data-i18n="ipDropSub">كل صورة تصبح صفحة — رتّبها بالأسهم، وصورك لا تغادر جهازك</span>
+          </div>
+          <input type="file" id="ipFile" accept="image/*" multiple hidden>
+          <div id="ipList" style="margin-top:14px"></div>
+        </div>
+        <div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="ipPage">حجم الصفحة</label>
+              <select id="ipPage">
+                <option value="a4" data-i18n="ipA4">A4</option>
+                <option value="letter" data-i18n="ipLetter">Letter</option>
+                <option value="fit" data-i18n="ipFit">بحجم الصورة نفسها</option>
+              </select></div>
+            <div class="field"><label class="f-label" data-i18n="ipMargin">الهامش</label>
+              <select id="ipMargin">
+                <option value="0" data-i18n="ipMarginNone">بدون هامش</option>
+                <option value="36" selected data-i18n="ipMarginSmall">هامش صغير</option>
+                <option value="72" data-i18n="ipMarginBig">هامش كبير</option>
+              </select></div>
+          </div>
+          <div class="field"><label class="f-label" data-i18n="ipName">اسم ملف PDF</label>
+            <input type="text" id="ipName" value="images"></div>
+          <button class="btn btn-primary btn-block" id="ipBtn" disabled data-i18n="ipBtn">حوّل الصور إلى PDF</button>
+          <div class="error" id="ipError"></div>
+          <div class="result" id="ipResult">
+            <div class="r-title" data-i18n="ipDone">تم إنشاء ملف PDF بنجاح ✓</div>
+            <div id="ipResultList"></div>
+          </div>
+          <p class="hint" data-i18n="ipNote">مناسبة لإرسال صور المستندات والواجبات والفواتير في ملف واحد مرتب بدل صور متفرقة على واتساب أو الإيميل.</p>
+        </div>
+      </div>
+      <div class="steps" data-steps="imgpdf"></div>
+    </div>
+
+    <!-- PREGNANCY -->
+    <div class="panel tool-panel" id="panel-pregnancy" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="field">
+            <label class="f-label" data-i18n="pregLmp">أول يوم لآخر دورة شهرية</label>
+            <div class="date-picker" id="pregPicker"></div>
+          </div>
+          <div class="field"><label class="f-label" data-i18n="pregCycle">طول الدورة عادة (بالأيام)</label>
+            <input type="number" id="pregCycle" min="20" max="45" step="1" value="28"></div>
+          <p class="hint" data-i18n="pregNote">الحساب تقديري على قاعدة 280 يومًا من أول يوم لآخر دورة، مع تعديل حسب طول دورتك. موعد الولادة الحقيقي يحدده الطبيب والسونار، فلا تعتمدي على هذه الحاسبة وحدها لأي قرار طبي.</p>
+          <div class="error" id="pregError"></div>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="sub" data-i18n="pregDue">موعد الولادة المتوقع</div>
+            <div class="big num" id="pregDue">—</div>
+            <div class="sub" id="pregDueWeekday"></div>
+          </div>
+          <div class="rows" id="pregRows" hidden>
+            <div class="r-line"><span data-i18n="pregWeekNow">أسبوع الحمل الحالي</span><b class="num" id="pregWeekNow">—</b></div>
+            <div class="r-line"><span data-i18n="pregTrimester">الثلث الحالي</span><b id="pregTrimester">—</b></div>
+            <div class="r-line"><span data-i18n="pregDaysLeft">الأيام المتبقية للموعد</span><b class="num" id="pregDaysLeft">—</b></div>
+            <div class="r-line"><span data-i18n="pregConception">الإخصاب التقريبي</span><b class="num" id="pregConception">—</b></div>
+            <div class="r-line"><span data-i18n="pregTri1End">نهاية الثلث الأول (الأسبوع 13)</span><b class="num" id="pregTri1End">—</b></div>
+            <div class="r-line"><span data-i18n="pregTri2End">نهاية الثلث الثاني (الأسبوع 27)</span><b class="num" id="pregTri2End">—</b></div>
+          </div>
+          <div class="progress" style="margin-top:16px"><div id="pregProgress"></div></div>
+          <div class="sub num" id="pregProgressLabel" style="text-align:center;margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="steps" data-steps="pregnancy"></div>
+    </div>
+
     <div class="other-tools">
       <h3 data-i18n="otherTools">أدوات أخرى قد تحتاجها</h3>
       <div class="chips" id="otherChips"></div>
@@ -1163,6 +1314,10 @@ var ICONS = {
   password:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 5l2.5 2.5M14 8l2 2"/></svg>',
   whatsapp:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.5-4.5 0-8.5-4-8.5-8.5 0-1.5 1-2.7 2.5-3l1 2.5L9 9.5z"/></svg>',
   unlock:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/><circle cx="12" cy="16" r="1.6"/></svg>',
+
+  mergesplit:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2"/><path d="M12 3v18" stroke-dasharray="3 3"/></svg>',
+  imgpdf:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><circle cx="8" cy="8" r="1.6"/><path d="m3 14 4-4 3 3 2.5-2.5L16 14"/><path d="M19 8v13H8"/></svg>',
+  pregnancy:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="M12 8c-2.5 1-4 3.2-4 5.8 0 2 .8 3.4.8 5.2V21"/><path d="M12 8c2.8.6 4.5 2.6 4.5 5.2 0 3-2.2 5-5 5"/><path d="M8.8 21h4.7"/></svg>',
   arrow:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
 };
 var TOOLS = [
@@ -1180,7 +1335,10 @@ var TOOLS = [
   {id:"words", color:"#db2777", badge:"", kw:"عداد كلمات حروف نص word counter character count"},
   {id:"password", color:"#475569", badge:"", kw:"كلمة مرور قوية مولد password generator strong random"},
   {id:"whatsapp", color:"#16a34a", badge:"", kw:"واتساب رابط مباشر رسالة whatsapp link generator wa.me"},
-  {id:"unlock", color:"#dc2626", badge:"badgeNew", kw:"pdf كلمة سر فك حماية إزالة unlock remove password protected"}
+  {id:"unlock", color:"#dc2626", badge:"badgeNew", kw:"pdf كلمة سر فك حماية إزالة unlock remove password protected"},
+  {id:"mergesplit", color:"#b91c1c", badge:"badgeNew", kw:"دمج pdf تقسيم فصل صفحات استخراج merge split pdf combine extract pages"},
+  {id:"imgpdf", color:"#c2410c", badge:"badgeNew", kw:"صور الى pdf تحويل jpg png صور ملف images to pdf jpg to pdf convert"},
+  {id:"pregnancy", color:"#be185d", badge:"badgeNew", kw:"حمل حاسبة موعد ولادة اسابيع ثلث دورة pregnancy calculator due date weeks trimester"}
 ];
 var T = {
 ar:{
@@ -1606,7 +1764,7 @@ function applyLang(newLang){
   renderGrid(); renderSteps(); renderFooter();
   Object.keys(DP).forEach(function(id){ DP[id].refreshLabels(); });
   renderHijriSelects(); renderPassSizes();
-  updateHijri(); updateZakat(); updateAge(); renderQR(); updateNewTools();
+  updateHijri(); updateZakat(); updateAge(); renderQR(); updateNewTools(); updateV4Tools();
   if(currentTool) openTool(currentTool); else goHome();
 }
 $("langAr").addEventListener("click", function(){ applyLang("ar"); });
@@ -3040,10 +3198,396 @@ function updateNewTools(){
   updateWords(); updateWhatsapp();
 }
 
+
+/* ---------- tools v4 translations ---------- */
+Object.assign(T.ar, {
+  tool_mergesplit_t:"دمج وتقسيم PDF", tool_mergesplit_d:"ادمج عدة ملفات PDF في ملف واحد، أو قسّم ملفًا واستخرج صفحات منه.",
+  tool_imgpdf_t:"الصور إلى PDF", tool_imgpdf_d:"حوّل صورك JPG وPNG إلى ملف PDF واحد مرتب، كل صورة صفحة.",
+  tool_pregnancy_t:"حاسبة الحمل والولادة", tool_pregnancy_d:"موعد الولادة المتوقع وأسبوع الحمل والثلث الحالي من آخر دورة.",
+  steps_mergesplit:["اختر الدمج أو التقسيم من الأعلى.","اختر ملفاتك ورتّبها بالأسهم عند الدمج.","نزّل الملف الناتج — كل شيء على جهازك."],
+  steps_imgpdf:["اختر صورك دفعة واحدة.","رتّبها بالأسهم واختر حجم الصفحة والهامش.","نزّل ملف PDF واحدًا فيه كل صورك."],
+  steps_pregnancy:["اختاري أول يوم لآخر دورة شهرية.","عدّلي طول الدورة إن كان غير 28 يومًا.","شاهدي موعد الولادة وأسبوعك الحالي فورًا."],
+  msMerge:"دمج ملفات PDF", msSplit:"تقسيم ملف PDF",
+  msChooseMany:"اختر ملفات PDF للدمج", msChooseOne:"اختر ملف PDF للتقسيم",
+  msDropMany:"اسحب ملفات PDF هنا أو اضغط للاختيار",
+  msDropOne:"اسحب ملف PDF هنا أو اضغط للاختيار",
+  msDropSub:"ملفاتك لا تغادر جهازك أبدًا — رتّبها بالأسهم قبل الدمج",
+  msDropSub2:"ملفك لا يغادر جهازك أبدًا",
+  msMergeBtn:"ادمج في ملف واحد", msMerged:"تم الدمج بنجاح ✓",
+  msMergeNote:"يبقى النص الأصلي قابلًا للنسخ والبحث بعد الدمج، لأن الصفحات تُنسخ كما هي دون تحويلها إلى صور. الملفات المحمية بكلمة سر لا يمكن دمجها هنا.",
+  msMode:"طريقة التقسيم", msModeRange:"استخراج صفحات محددة في ملف واحد",
+  msModeEach:"كل صفحة في ملف منفصل", msRange:"الصفحات المطلوبة",
+  msSplitBtn:"قسّم الملف الآن", msSplitDone:"تم التقسيم بنجاح ✓",
+  msSplitNote:"اكتب الصفحات مثل 1-3, 5 لاستخراجها في ملف واحد، أو اختر فصل كل صفحة بملف لحالها. يبقى النص الأصلي قابلًا للنسخ والبحث.",
+  msFilePages:"{p} صفحة", msTotalPages:"المجموع {p} صفحة",
+  msNeedTwo:"اختر ملفين على الأقل للدمج",
+  msBadRange:"اكتب صفحات صحيحة ضمن عدد صفحات الملف، مثل 1-3, 5",
+  msProtected:"تعذّرت قراءة أحد الملفات. قد يكون محميًا بكلمة سر أو تالفًا.",
+  msWorking:"جارٍ المعالجة…",
+  ipChoose:"اختر صورك", ipDrop:"اسحب صورك هنا أو اضغط للاختيار",
+  ipDropSub:"كل صورة تصبح صفحة — رتّبها بالأسهم، وصورك لا تغادر جهازك",
+  ipPage:"حجم الصفحة", ipA4:"A4", ipLetter:"Letter", ipFit:"بحجم الصورة نفسها",
+  ipMargin:"الهامش", ipMarginNone:"بدون هامش", ipMarginSmall:"هامش صغير", ipMarginBig:"هامش كبير",
+  ipName:"اسم ملف PDF", ipBtn:"حوّل الصور إلى PDF", ipDone:"تم إنشاء ملف PDF بنجاح ✓",
+  ipNote:"مناسبة لإرسال صور المستندات والواجبات والفواتير في ملف واحد مرتب بدل صور متفرقة على واتساب أو الإيميل.",
+  pregLmp:"أول يوم لآخر دورة شهرية", pregCycle:"طول الدورة عادة (بالأيام)",
+  pregNote:"الحساب تقديري على قاعدة 280 يومًا من أول يوم لآخر دورة، مع تعديل حسب طول دورتك. موعد الولادة الحقيقي يحدده الطبيب والسونار، فلا تعتمدي على هذه الحاسبة وحدها لأي قرار طبي.",
+  pregDue:"موعد الولادة المتوقع", pregWeekNow:"أسبوع الحمل الحالي",
+  pregTrimester:"الثلث الحالي", pregDaysLeft:"الأيام المتبقية للموعد",
+  pregConception:"الإخصاب التقريبي",
+  pregTri1End:"نهاية الثلث الأول (الأسبوع 13)", pregTri2End:"نهاية الثلث الثاني (الأسبوع 27)",
+  pregWeekDay:"الأسبوع {w} و{d} يوم", pregWeekOnly:"الأسبوع {w}",
+  pregTri1:"الثلث الأول", pregTri2:"الثلث الثاني", pregTri3:"الثلث الثالث",
+  pregProgress:"أنجزتِ {p}% من الحمل", pregPast:"مرّ الموعد المتوقع قبل {d} يوم",
+  pregFuture:"يبدأ الحمل حسب هذا التاريخ بعد {d} يوم — تأكدي من التاريخ",
+  pregPick:"اختاري أول يوم لآخر دورة لعرض النتيجة"
+});
+Object.assign(T.en, {
+  tool_mergesplit_t:"Merge & Split PDF", tool_mergesplit_d:"Combine several PDFs into one file, or split a PDF and extract pages.",
+  tool_imgpdf_t:"Images to PDF", tool_imgpdf_d:"Turn your JPG and PNG images into one ordered PDF, each image a page.",
+  tool_pregnancy_t:"Pregnancy Calculator", tool_pregnancy_d:"Estimated due date, current week and trimester from your last period.",
+  steps_mergesplit:["Choose merge or split at the top.","Pick your files and order them with the arrows.","Download the result — everything stays on your device."],
+  steps_imgpdf:["Choose your images in one go.","Order them with the arrows and pick page size and margin.","Download one PDF containing all your images."],
+  steps_pregnancy:["Pick the first day of your last period.","Adjust the cycle length if it is not 28 days.","See your due date and current week instantly."],
+  msMerge:"Merge PDFs", msSplit:"Split a PDF",
+  msChooseMany:"Choose PDF files to merge", msChooseOne:"Choose a PDF to split",
+  msDropMany:"Drag PDF files here or tap to choose",
+  msDropOne:"Drag your PDF here or tap to choose",
+  msDropSub:"Your files never leave your device — order them with the arrows",
+  msDropSub2:"Your file never leaves your device",
+  msMergeBtn:"Merge into one file", msMerged:"Merged successfully ✓",
+  msMergeNote:"Original text stays selectable and searchable after merging, because pages are copied as they are, not turned into images. Password-protected files cannot be merged here.",
+  msMode:"Split method", msModeRange:"Extract specific pages into one file",
+  msModeEach:"Every page in its own file", msRange:"Pages to extract",
+  msSplitBtn:"Split the file now", msSplitDone:"Split successfully ✓",
+  msSplitNote:"Type pages like 1-3, 5 to extract them into one file, or split every page into its own file. Original text stays selectable and searchable.",
+  msFilePages:"{p} pages", msTotalPages:"{p} pages in total",
+  msNeedTwo:"Choose at least two files to merge",
+  msBadRange:"Enter valid pages within the file, like 1-3, 5",
+  msProtected:"One of the files could not be read. It may be password-protected or damaged.",
+  msWorking:"Processing…",
+  ipChoose:"Choose your images", ipDrop:"Drag your images here or tap to choose",
+  ipDropSub:"Each image becomes a page — order with arrows, images stay on your device",
+  ipPage:"Page size", ipA4:"A4", ipLetter:"Letter", ipFit:"Fit to image size",
+  ipMargin:"Margin", ipMarginNone:"No margin", ipMarginSmall:"Small margin", ipMarginBig:"Large margin",
+  ipName:"PDF file name", ipBtn:"Convert images to PDF", ipDone:"PDF created successfully ✓",
+  ipNote:"Perfect for sending document photos, homework and invoices as one tidy file instead of scattered images on WhatsApp or email.",
+  pregLmp:"First day of your last period", pregCycle:"Usual cycle length (days)",
+  pregNote:"This estimate uses the 280-day rule from the first day of your last period, adjusted for your cycle length. Your real due date is set by your doctor and ultrasound, so do not rely on this calculator alone for medical decisions.",
+  pregDue:"Estimated due date", pregWeekNow:"Current pregnancy week",
+  pregTrimester:"Current trimester", pregDaysLeft:"Days remaining",
+  pregConception:"Approximate conception",
+  pregTri1End:"End of first trimester (week 13)", pregTri2End:"End of second trimester (week 27)",
+  pregWeekDay:"Week {w}, day {d}", pregWeekOnly:"Week {w}",
+  pregTri1:"First trimester", pregTri2:"Second trimester", pregTri3:"Third trimester",
+  pregProgress:"You are {p}% through the pregnancy", pregPast:"The estimated date passed {d} days ago",
+  pregFuture:"By this date pregnancy starts in {d} days — check the date",
+  pregPick:"Pick the first day of your last period to see the result"
+});
+
+
+/* ---------- tools v4 logic ---------- */
+function v4FileRow(name, info, thumbUrl, idx, total, onMove, onRemove){
+  var div = document.createElement("div");
+  div.className = "file-row";
+  div.innerHTML = (thumbUrl ? '<img alt="">' : "") +
+    '<div class="fr-info"><b></b><span class="num"></span></div>' +
+    '<button type="button" data-act="up" aria-label="up">↑</button>' +
+    '<button type="button" data-act="down" aria-label="down">↓</button>' +
+    '<button type="button" data-act="del" aria-label="remove">✕</button>';
+  if(thumbUrl) div.querySelector("img").src = thumbUrl;
+  div.querySelector("b").textContent = name;
+  div.querySelector("span").textContent = info;
+  var up = div.querySelector('[data-act="up"]'), down = div.querySelector('[data-act="down"]');
+  up.disabled = idx === 0; down.disabled = idx === total - 1;
+  up.addEventListener("click", function(){ onMove(idx, -1); });
+  down.addEventListener("click", function(){ onMove(idx, 1); });
+  div.querySelector('[data-act="del"]').addEventListener("click", function(){ onRemove(idx); });
+  return div;
+}
+function v4Drop(dropId, inputId, onFiles){
+  var drop = $(dropId), input = $(inputId);
+  drop.addEventListener("click", function(){ input.click(); });
+  drop.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); }
+  });
+  input.addEventListener("change", function(){
+    if(this.files.length) onFiles(Array.prototype.slice.call(this.files));
+    this.value = "";
+  });
+  ["dragover","dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){
+      e.preventDefault();
+      drop.classList.toggle("drag", ev === "dragover");
+      if(ev === "drop" && e.dataTransfer.files.length)
+        onFiles(Array.prototype.slice.call(e.dataTransfer.files));
+    });
+  });
+}
+function v4PdfLib(){ return (typeof PDFLib !== "undefined") ? PDFLib : null; }
+
+/* merge / split */
+var msMergeItems = [], msSplitItem = null;
+$("msSeg").querySelectorAll("button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    $("msSeg").querySelectorAll("button").forEach(function(b){
+      b.classList.toggle("active", b === btn);
+    });
+    $("msMergeBox").hidden = btn.dataset.mode !== "merge";
+    $("msSplitBox").hidden = btn.dataset.mode !== "split";
+  });
+});
+function renderMsMerge(){
+  var box = $("msMergeList"); box.innerHTML = "";
+  msMergeItems.forEach(function(item, i){
+    box.appendChild(v4FileRow(item.file.name,
+      t("msFilePages").replace("{p}", item.pages) + " · " + fmtBytes(item.file.size),
+      null, i, msMergeItems.length,
+      function(idx, dir){
+        var j = idx + dir, tmp = msMergeItems[idx];
+        msMergeItems[idx] = msMergeItems[j]; msMergeItems[j] = tmp; renderMsMerge();
+      },
+      function(idx){ msMergeItems.splice(idx, 1); renderMsMerge(); }));
+  });
+  $("msMergeBtn").disabled = msMergeItems.length < 2;
+}
+v4Drop("msMergeDrop", "msMergeFile", async function(files){
+  var lib = v4PdfLib();
+  if(!lib){ showError("msMergeError", t("errLib")); return; }
+  hideError("msMergeError"); $("msMergeResult").style.display = "none";
+  for(var i = 0; i < files.length; i++){
+    try{
+      var bytes = new Uint8Array(await files[i].arrayBuffer());
+      var doc = await lib.PDFDocument.load(bytes);
+      msMergeItems.push({ file: files[i], bytes: bytes, pages: doc.getPageCount() });
+    }catch(e){ showError("msMergeError", t("msProtected")); }
+  }
+  renderMsMerge();
+});
+$("msMergeBtn").addEventListener("click", async function(){
+  var lib = v4PdfLib();
+  if(!lib){ showError("msMergeError", t("errLib")); return; }
+  if(msMergeItems.length < 2){ showError("msMergeError", t("msNeedTwo")); return; }
+  var btn = this, label = btn.textContent;
+  btn.disabled = true; btn.textContent = t("msWorking"); hideError("msMergeError");
+  try{
+    var out = await lib.PDFDocument.create(), total = 0;
+    for(var i = 0; i < msMergeItems.length; i++){
+      var src = await lib.PDFDocument.load(msMergeItems[i].bytes);
+      var copied = await out.copyPages(src, src.getPageIndices());
+      copied.forEach(function(p){ out.addPage(p); });
+      total += src.getPageCount();
+    }
+    var bytes = await out.save();
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    var list = $("msMergeResultList"); list.innerHTML = "";
+    list.appendChild(resultItem("", "merged.pdf",
+      t("msTotalPages").replace("{p}", total) + " · " + fmtBytes(blob.size),
+      blob, "merged.pdf"));
+    $("msMergeResult").style.display = "block";
+  }catch(e){ showError("msMergeError", t("msProtected")); }
+  btn.disabled = msMergeItems.length < 2; btn.textContent = label;
+});
+v4Drop("msSplitDrop", "msSplitFile", async function(files){
+  var lib = v4PdfLib(), file = files[0];
+  if(!lib){ showError("msSplitError", t("errLib")); return; }
+  hideError("msSplitError"); $("msSplitResult").style.display = "none";
+  try{
+    var bytes = new Uint8Array(await file.arrayBuffer());
+    var doc = await lib.PDFDocument.load(bytes);
+    msSplitItem = { file: file, bytes: bytes, pages: doc.getPageCount() };
+    $("msSplitMeta").textContent = file.name + " · " +
+      t("msFilePages").replace("{p}", msSplitItem.pages) + " · " + fmtBytes(file.size);
+    $("msSplitBtn").disabled = false;
+  }catch(e){
+    msSplitItem = null; $("msSplitBtn").disabled = true;
+    showError("msSplitError", t("msProtected"));
+  }
+});
+$("msSplitMode").addEventListener("change", function(){
+  $("msRangeField").style.display = this.value === "range" ? "" : "none";
+});
+function parsePageRange(text, total){
+  var pages = [], seen = {};
+  var parts = String(text).split(",");
+  for(var i = 0; i < parts.length; i++){
+    var part = parts[i].trim();
+    if(!part) continue;
+    var m = part.match(/^(\d+)\s*-\s*(\d+)$/) || part.match(/^(\d+)$/);
+    if(!m) return null;
+    var a = parseInt(m[1], 10), b = m[2] ? parseInt(m[2], 10) : a;
+    if(a < 1 || b > total || a > b) return null;
+    for(var p = a; p <= b; p++) if(!seen[p]){ seen[p] = 1; pages.push(p); }
+  }
+  return pages.length ? pages : null;
+}
+$("msSplitBtn").addEventListener("click", async function(){
+  var lib = v4PdfLib();
+  if(!lib || !msSplitItem){ showError("msSplitError", t("errLib")); return; }
+  var mode = $("msSplitMode").value, groups = [];
+  if(mode === "range"){
+    var pages = parsePageRange($("msRange").value, msSplitItem.pages);
+    if(!pages){ showError("msSplitError", t("msBadRange")); return; }
+    groups = [{ pages: pages, name: baseName(msSplitItem.file.name) + "-pages.pdf" }];
+  } else {
+    for(var p = 1; p <= msSplitItem.pages; p++)
+      groups.push({ pages: [p],
+        name: baseName(msSplitItem.file.name) + "-page-" + p + ".pdf" });
+  }
+  var btn = this, label = btn.textContent;
+  btn.disabled = true; btn.textContent = t("msWorking"); hideError("msSplitError");
+  try{
+    var src = await lib.PDFDocument.load(msSplitItem.bytes);
+    var list = $("msSplitResultList"); list.innerHTML = "";
+    for(var g = 0; g < groups.length; g++){
+      var out = await lib.PDFDocument.create();
+      var idx = groups[g].pages.map(function(n){ return n - 1; });
+      var copied = await out.copyPages(src, idx);
+      copied.forEach(function(pg){ out.addPage(pg); });
+      var bytes = await out.save();
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      list.appendChild(resultItem("", groups[g].name,
+        t("msFilePages").replace("{p}", groups[g].pages.length) + " · " + fmtBytes(blob.size),
+        blob, groups[g].name));
+    }
+    $("msSplitResult").style.display = "block";
+  }catch(e){ showError("msSplitError", t("msProtected")); }
+  btn.disabled = false; btn.textContent = label;
+});
+
+/* images to PDF */
+var ipItems = [];
+function renderIp(){
+  var box = $("ipList"); box.innerHTML = "";
+  ipItems.forEach(function(item, i){
+    box.appendChild(v4FileRow(item.file.name, fmtBytes(item.file.size), item.url,
+      i, ipItems.length,
+      function(idx, dir){
+        var j = idx + dir, tmp = ipItems[idx];
+        ipItems[idx] = ipItems[j]; ipItems[j] = tmp; renderIp();
+      },
+      function(idx){
+        URL.revokeObjectURL(ipItems[idx].url);
+        ipItems.splice(idx, 1); renderIp();
+      }));
+  });
+  $("ipBtn").disabled = ipItems.length === 0;
+}
+v4Drop("ipDrop", "ipFile", function(files){
+  hideError("ipError"); $("ipResult").style.display = "none";
+  files.forEach(function(f){
+    if(f.type.indexOf("image/") === 0)
+      ipItems.push({ file: f, url: URL.createObjectURL(f) });
+  });
+  renderIp();
+});
+$("ipBtn").addEventListener("click", async function(){
+  if(typeof window.jspdf === "undefined"){ showError("ipError", t("errLib")); return; }
+  var btn = this, label = btn.textContent;
+  btn.disabled = true; btn.textContent = t("msWorking"); hideError("ipError");
+  try{
+    var jsPDF = window.jspdf.jsPDF;
+    var sizeMode = $("ipPage").value;
+    var margin = sizeMode === "fit" ? 0 : parseInt($("ipMargin").value, 10);
+    var doc = null;
+    for(var i = 0; i < ipItems.length; i++){
+      var img = await new Promise(function(resolve, reject){
+        var im = new Image();
+        im.onload = function(){ resolve(im); };
+        im.onerror = reject;
+        im.src = ipItems[i].url;
+      });
+      var canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      var data = canvas.toDataURL("image/jpeg", 0.92);
+      var pw, ph;
+      if(sizeMode === "fit"){
+        pw = img.naturalWidth * 72 / 96; ph = img.naturalHeight * 72 / 96;
+      } else if(sizeMode === "letter"){ pw = 612; ph = 792; }
+      else { pw = 595.28; ph = 841.89; }
+      var landscape = sizeMode !== "fit" && img.naturalWidth > img.naturalHeight;
+      if(landscape){ var tmp = pw; pw = ph; ph = tmp; }
+      if(!doc) doc = new jsPDF({ unit: "pt", format: [pw, ph],
+        orientation: pw > ph ? "landscape" : "portrait" });
+      else doc.addPage([pw, ph], pw > ph ? "landscape" : "portrait");
+      var availW = pw - margin * 2, availH = ph - margin * 2;
+      var scale = Math.min(availW / img.naturalWidth, availH / img.naturalHeight);
+      var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+      doc.addImage(data, "JPEG", (pw - w) / 2, (ph - h) / 2, w, h);
+    }
+    var blob = doc.output("blob");
+    var name = (baseName($("ipName").value.trim() || "images")) + ".pdf";
+    var list = $("ipResultList"); list.innerHTML = "";
+    list.appendChild(resultItem(ipItems[0].url, name,
+      t("msTotalPages").replace("{p}", ipItems.length) + " · " + fmtBytes(blob.size),
+      blob, name));
+    $("ipResult").style.display = "block";
+  }catch(e){ showError("ipError", t("errProcess")); }
+  btn.disabled = ipItems.length === 0; btn.textContent = label;
+});
+
+/* pregnancy */
+function pregDateStr(d){
+  return d.getDate() + " " + t("monthsNames")[d.getMonth()] + " " + d.getFullYear();
+}
+function updatePregnancy(){
+  var lmp = DP.pregPicker ? DP.pregPicker.getDate() : null;
+  var err = $("pregError");
+  if(!lmp){
+    $("pregDue").textContent = "—"; $("pregDueWeekday").textContent = t("pregPick");
+    $("pregRows").hidden = true; err.style.display = "none";
+    $("pregProgress").style.width = "0%"; $("pregProgressLabel").textContent = "";
+    return;
+  }
+  err.style.display = "none";
+  var cycle = parseInt($("pregCycle").value, 10);
+  if(isNaN(cycle) || cycle < 20 || cycle > 45) cycle = 28;
+  var adj = cycle - 28, DAY = 86400000;
+  var due = new Date(lmp.getTime() + (280 + adj) * DAY);
+  var today = new Date(); today.setHours(12, 0, 0, 0);
+  var gestDays = Math.round((today - lmp) / DAY);
+  var daysLeft = Math.round((due - today) / DAY);
+  $("pregDue").textContent = pregDateStr(due);
+  $("pregDueWeekday").textContent =
+    (typeof weekdayName === "function") ? weekdayName(due) : "";
+  $("pregRows").hidden = false;
+  if(gestDays < 0){
+    $("pregWeekNow").textContent = "—";
+    $("pregTrimester").textContent = "—";
+    $("pregProgress").style.width = "0%";
+    $("pregProgressLabel").textContent =
+      t("pregFuture").replace("{d}", Math.abs(gestDays));
+  } else {
+    var weeks = Math.floor(gestDays / 7), rem = gestDays % 7;
+    $("pregWeekNow").textContent = rem
+      ? t("pregWeekDay").replace("{w}", weeks).replace("{d}", rem)
+      : t("pregWeekOnly").replace("{w}", weeks);
+    $("pregTrimester").textContent =
+      weeks < 14 ? t("pregTri1") : weeks < 28 ? t("pregTri2") : t("pregTri3");
+    var pct = Math.max(0, Math.min(100, Math.round(gestDays / (280 + adj) * 100)));
+    $("pregProgress").style.width = pct + "%";
+    $("pregProgressLabel").textContent = daysLeft < 0
+      ? t("pregPast").replace("{d}", Math.abs(daysLeft))
+      : t("pregProgress").replace("{p}", pct);
+  }
+  $("pregDaysLeft").textContent = daysLeft >= 0 ? String(daysLeft) : "0";
+  $("pregConception").textContent =
+    pregDateStr(new Date(lmp.getTime() + (14 + adj) * DAY));
+  $("pregTri1End").textContent = pregDateStr(new Date(lmp.getTime() + 13 * 7 * DAY));
+  $("pregTri2End").textContent = pregDateStr(new Date(lmp.getTime() + 27 * 7 * DAY));
+}
+$("pregCycle").addEventListener("input", updatePregnancy);
+
+function updateV4Tools(){ renderMsMerge(); renderIp(); updatePregnancy(); }
+
 /* ---------- init ---------- */
 (function init(){
   makeDatePicker("birthPicker", { optional:true, minYear:1920, maxYear:new Date().getFullYear(), onChange:updateAge });
   makeDatePicker("ageAtPicker", { minYear:1920, maxYear:new Date().getFullYear()+10, onChange:updateAge });
+  makeDatePicker("pregPicker", { optional:true, minYear:new Date().getFullYear()-2, maxYear:new Date().getFullYear()+1, onChange:updatePregnancy });
   makeDatePicker("gregPicker", { minYear:1900, maxYear:new Date().getFullYear()+20, onChange:updateHijri });
   DP.ageAtPicker.setDate(new Date());
   DP.gregPicker.setDate(new Date());
