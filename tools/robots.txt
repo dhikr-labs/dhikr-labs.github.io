@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dhikr-labs.github.io/tools/sitemap.xml

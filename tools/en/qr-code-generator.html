@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free QR Code Generator — Create QR Codes for Links, Text & WhatsApp</title>
+<meta name="description" content="Create a QR code for any link, text or WhatsApp number free with no sign-up, and download it as a high-quality PNG for print or sharing.">
+<link rel="canonical" href="https://dhikr-labs.github.io/tools/en/qr-code-generator.html">
+<link rel="alternate" hreflang="en" href="https://dhikr-labs.github.io/tools/en/qr-code-generator.html">
+<link rel="alternate" hreflang="ar" href="https://dhikr-labs.github.io/tools/qr-code-generator.html">
+<style data-inline>
+:root{
+  --ink:#17203a; --muted:#5b657d; --bg:#f4f6fb; --card:#ffffff;
+  --brand:#2f5cff; --brand-dark:#1e3fa8; --accent:#ff7a59; --teal:#0ea5a4;
+  --border:#dde3f0; --ok:#0a7d4f; --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{background:linear-gradient(120deg,#172554,#2f5cff 60%,#0ea5a4);color:#fff}
+.wrap{max-width:1020px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.logo{font-weight:800;font-size:1.25rem;color:#fff}
+.logo:hover{text-decoration:none}
+.lang{display:flex;gap:6px}
+.lang a{color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:3px 14px;font-size:.92rem}
+.lang a[aria-current]{background:#fff;color:var(--brand-dark);font-weight:700}
+.hero{padding:26px 0 34px}
+.hero h1{margin:0 0 8px;font-size:clamp(1.55rem,4.5vw,2.3rem);line-height:1.3}
+.hero p{margin:0;opacity:.93;max-width:680px}
+.privacy{display:inline-block;margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-size:.92rem}
+main{padding:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 2px 10px rgba(23,32,58,.05)}
+a.card{color:var(--ink);display:block;transition:transform .12s,box-shadow .12s}
+a.card:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 8px 22px rgba(23,32,58,.12)}
+.card .icon{font-size:1.9rem;line-height:1}
+.card h2,.card h3{margin:10px 0 6px;font-size:1.12rem}
+.card p{margin:0;color:var(--muted);font-size:.96rem}
+.tool{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:0 2px 10px rgba(23,32,58,.05)}
+.tool h2{margin-top:0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;
+  font:inherit;background:#fbfcff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+input[type=range]{width:100%}
+.drop{border:2px dashed #b9c6e8;border-radius:var(--radius);padding:28px 16px;text-align:center;background:#f7f9ff;cursor:pointer}
+.drop.over{border-color:var(--brand);background:#eaf0ff}
+.drop input{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:10px;
+  padding:11px 22px;font:inherit;font-weight:700;cursor:pointer;margin-top:16px}
+.btn:hover{background:var(--brand-dark)}
+.btn.secondary{background:#eef2ff;color:var(--brand-dark)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.result{margin-top:18px;background:#f2fbf6;border:1px solid #bfe8d2;border-radius:12px;padding:16px;display:none}
+.result.show{display:block}
+.result .big{font-size:1.35rem;font-weight:800;color:var(--ok)}
+.note{color:var(--muted);font-size:.93rem}
+.preview{max-width:100%;max-height:320px;border-radius:12px;border:1px solid var(--border);margin-top:14px;display:none}
+canvas.qr{width:min(300px,80vw);height:auto;image-rendering:pixelated;border:1px solid var(--border);border-radius:12px;background:#fff}
+section.info{margin-top:26px}
+section.info h2{font-size:1.25rem}
+details{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:10px 0}
+details summary{font-weight:700;cursor:pointer}
+details p{color:var(--muted)}
+nav.tools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+nav.tools a{background:#eef2ff;border-radius:999px;padding:5px 14px;font-size:.93rem;color:var(--brand-dark)}
+footer.site{margin-top:36px;padding:22px 0 30px;color:var(--muted);font-size:.93rem;border-top:1px solid var(--border)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.kv:last-child{border-bottom:0}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the QR code expire?", "acceptedAnswer": {"@type": "Answer", "text": "No. The code contains the text itself and works forever with no server involved."}}, {"@type": "Question", "name": "How long can the text be?", "acceptedAnswer": {"@type": "Answer", "text": "Up to about 200 Latin characters — more than enough for links."}}, {"@type": "Question", "name": "Can I use it commercially?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the codes you create are entirely yours."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<div class="topbar">
+<a class="logo" href="../index.html">🧰 Free Tools</a>
+<nav class="lang">
+<a href="../qr-code-generator.html">العربية</a>
+<a href="../index.html" aria-current="page">English</a>
+</nav></div>
+<div class="hero"><h1>🔳 QR Code Generator</h1><p>Type a link or text and the QR code appears instantly. Download a crisp PNG suitable for printing on a card, sticker or menu.</p><span class="privacy">🔒 Your files never leave your device</span></div>
+</div></header>
+<main><div class="wrap">
+<div class="tool" id="tool-qr">
+        <label for="qrtext">Link or text</label>
+        <textarea id="qrtext" placeholder="https://example.com">https://dhikr-labs.github.io/</textarea>
+        <p><canvas class="qr" id="qrcanvas" width="320" height="320"></canvas></p>
+        <div class="result" id="result"></div></div><section class="info"><h2>How to use this tool</h2><ol><li>Type or paste your link or text in the box.</li><li>The code generates automatically as you type.</li><li>Download the image and test-scan it with your phone before printing.</li></ol></section><section class="info"><h2>Frequently asked questions</h2><details><summary>Does the QR code expire?</summary><p>No. The code contains the text itself and works forever with no server involved.</p></details><details><summary>How long can the text be?</summary><p>Up to about 200 Latin characters — more than enough for links.</p></details><details><summary>Can I use it commercially?</summary><p>Yes, the codes you create are entirely yours.</p></details></section><section class="info"><h2>More tools</h2><nav class="tools"><a href="compress-image.html">🗜️ Image Compressor</a><a href="convert-image.html">🔄 Image Converter JPG/PNG/WebP</a><a href="hijri-converter.html">🌙 Hijri ↔ Gregorian Converter</a><a href="zakat-calculator.html">🧮 Zakat Calculator</a><a href="age-calculator.html">🎂 Age Calculator</a></nav></section>
+</div></main>
+<footer class="site"><div class="wrap">Free tools that run entirely on your device. No sign-up, no uploads, no tracking.</div></footer>
+<script data-inline="qr">
+/* Minimal QR encoder: byte mode, error-correction level M, versions 1-10.
+   Written for this site; no external dependencies. */
+(function (global) {
+  "use strict";
+  // [totalCodewords, ecPerBlock, [[blockCount, dataCodewordsPerBlock], ...]]
+  var TABLE = {
+    1: [26, 10, [[1, 16]]],
+    2: [44, 16, [[1, 28]]],
+    3: [70, 26, [[1, 44]]],
+    4: [100, 18, [[2, 32]]],
+    5: [134, 24, [[2, 43]]],
+    6: [172, 16, [[4, 27]]],
+    7: [196, 18, [[4, 31]]],
+    8: [242, 22, [[2, 38], [2, 39]]],
+    9: [292, 22, [[3, 36], [2, 37]]],
+    10: [346, 26, [[4, 43], [1, 44]]]
+  };
+  var ALIGN = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+    6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+  var REMAINDER = {1:0,2:7,3:7,4:7,5:7,6:7,7:0,8:0,9:0,10:0};
+
+  // GF(256) tables
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function gfMul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }
+
+  function rsGenerator(deg) {
+    var poly = [1];
+    for (var i = 0; i < deg; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= gfMul(poly[j], EXP[i]);
+        next[j + 1] ^= poly[j];
+      }
+      poly = next;
+    }
+    return poly; // coefficients, lowest degree first
+  }
+  function rsRemainder(data, gen) {
+    var deg = gen.length - 1;
+    var res = new Array(deg).fill(0);
+    data.forEach(function (b) {
+      var factor = b ^ res.shift();
+      res.push(0);
+      for (var i = 0; i < deg; i++) res[i] ^= gfMul(gen[deg - 1 - i], factor);
+    });
+    return res;
+  }
+
+  function dataCapacity(version) {
+    return TABLE[version][2].reduce(function (s, g) { return s + g[0] * g[1]; }, 0);
+  }
+
+  function encodeData(bytes, version) {
+    var capBits = dataCapacity(version) * 8;
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+    push(0x4, 4); // byte mode
+    push(bytes.length, version >= 10 ? 16 : 8);
+    bytes.forEach(function (b) { push(b, 8); });
+    var term = Math.min(4, capBits - bits.length);
+    for (var i = 0; i < term; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var pads = [0xec, 0x11], p = 0;
+    while (bits.length < capBits) { push(pads[p++ % 2], 8); }
+    var out = [];
+    for (var j = 0; j < bits.length; j += 8) {
+      var v = 0; for (var k = 0; k < 8; k++) v = (v << 1) | bits[j + k];
+      out.push(v);
+    }
+    return out;
+  }
+
+  function interleave(data, version) {
+    var spec = TABLE[version], ecLen = spec[1], gen = rsGenerator(ecLen);
+    var blocks = [], pos = 0;
+    spec[2].forEach(function (g) {
+      for (var i = 0; i < g[0]; i++) {
+        var block = data.slice(pos, pos + g[1]); pos += g[1];
+        blocks.push({ data: block, ec: rsRemainder(block, gen) });
+      }
+    });
+    var out = [], maxData = Math.max.apply(null, blocks.map(function (b) { return b.data.length; }));
+    for (var i = 0; i < maxData; i++) blocks.forEach(function (b) { if (i < b.data.length) out.push(b.data[i]); });
+    for (var j = 0; j < ecLen; j++) blocks.forEach(function (b) { out.push(b.ec[j]); });
+    return out;
+  }
+
+  function makeMatrix(version) {
+    var size = version * 4 + 17;
+    var m = [], reserved = [];
+    for (var y = 0; y < size; y++) { m.push(new Array(size).fill(0)); reserved.push(new Array(size).fill(false)); }
+    function set(x, y, v) { if (x >= 0 && x < size && y >= 0 && y < size) { m[y][x] = v; reserved[y][x] = true; } }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, (d !== 2 && d !== 4) ? 1 : 0);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    for (var i = 8; i < size - 8; i++) { set(i, 6, i % 2 === 0 ? 1 : 0); set(6, i, i % 2 === 0 ? 1 : 0); }
+    var centers = ALIGN[version];
+    centers.forEach(function (cy) { centers.forEach(function (cx) {
+      if ((cx < 9 && cy < 9) || (cx > size - 10 && cy < 9) || (cx < 9 && cy > size - 10)) return;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+        set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
+    }); });
+    // reserve format info areas
+    for (var a = 0; a < 9; a++) { if (!reserved[8][a]) set(a, 8, 0); if (!reserved[a][8]) set(8, a, 0); }
+    for (var b = 0; b < 8; b++) { set(size - 1 - b, 8, 0); set(8, size - 1 - b, 0); }
+    set(8, size - 8, 1); // dark module
+    if (version >= 7) {
+      for (var v = 0; v < 6; v++) for (var w = 0; w < 3; w++) {
+        set(size - 11 + w, v, 0); set(v, size - 11 + w, 0);
+      }
+    }
+    return { m: m, reserved: reserved, size: size };
+  }
+
+  function placeData(mat, codewords, version) {
+    var bits = [];
+    codewords.forEach(function (b) { for (var i = 7; i >= 0; i--) bits.push((b >> i) & 1); });
+    for (var r = 0; r < REMAINDER[version]; r++) bits.push(0);
+    var size = mat.size, idx = 0, upward = true;
+    for (var x = size - 1; x > 0; x -= 2) {
+      if (x === 6) x--;
+      for (var n = 0; n < size; n++) {
+        var y = upward ? size - 1 - n : n;
+        for (var dx = 0; dx < 2; dx++) {
+          var xx = x - dx;
+          if (!mat.reserved[y][xx]) mat.m[y][xx] = idx < bits.length ? bits[idx++] : 0;
+        }
+      }
+      upward = !upward;
+    }
+  }
+
+  var MASKS = [
+    function (x, y) { return (x + y) % 2 === 0; },
+    function (x, y) { return y % 2 === 0; },
+    function (x) { return x % 3 === 0; },
+    function (x, y) { return (x + y) % 3 === 0; },
+    function (x, y) { return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0; },
+    function (x, y) { var p = x * y; return p % 2 + p % 3 === 0; },
+    function (x, y) { var p = x * y; return (p % 2 + p % 3) % 2 === 0; },
+    function (x, y) { return ((x + y) % 2 + (x * y) % 3) % 2 === 0; }
+  ];
+
+  function formatBits(mask) {
+    var data = (0x0 << 3) | mask; // EC level M = 00
+    var d = data << 10, g = 0x537;
+    for (var i = 14; i >= 10; i--) if (d & (1 << i)) d ^= g << (i - 10);
+    return ((data << 10) | d) ^ 0x5412;
+  }
+  function versionBits(version) {
+    var d = version << 12, g = 0x1f25;
+    for (var i = 17; i >= 12; i--) if (d & (1 << i)) d ^= g << (i - 12);
+    return (version << 12) | d;
+  }
+
+  function applyMaskAndFormat(base, mask, version) {
+    var size = base.size;
+    var m = base.m.map(function (row) { return row.slice(); });
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++)
+      if (!base.reserved[y][x] && MASKS[mask](x, y)) m[y][x] ^= 1;
+    var fmt = formatBits(mask);
+    function bit(i) { return (fmt >> i) & 1; }
+    // first copy
+    var coords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    coords1.forEach(function (c, i) { m[c[1]][c[0]] = bit(14 - i); });
+    // second copy
+    for (var i = 0; i < 7; i++) m[size - 1 - i][8] = bit(14 - i);
+    for (var j = 0; j < 8; j++) m[8][size - 8 + j] = bit(7 - j);
+    m[size - 8][8] = 1;
+    if (version >= 7) {
+      var vb = versionBits(version);
+      for (var k = 0; k < 18; k++) {
+        var v = (vb >> k) & 1;
+        m[Math.floor(k / 3)][size - 11 + (k % 3)] = v;
+        m[size - 11 + (k % 3)][Math.floor(k / 3)] = v;
+      }
+    }
+    return m;
+  }
+
+  function penalty(m) {
+    var size = m.length, score = 0, x, y;
+    // Rule 1: runs of >=5
+    function runs(line) {
+      var s = 0, run = 1;
+      for (var i = 1; i < line.length; i++) {
+        if (line[i] === line[i - 1]) run++;
+        else { if (run >= 5) s += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) s += 3 + (run - 5);
+      return s;
+    }
+    for (y = 0; y < size; y++) score += runs(m[y]);
+    for (x = 0; x < size; x++) score += runs(m.map(function (r) { return r[x]; }));
+    // Rule 2: 2x2 blocks
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++)
+      if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
+    // Rule 3: finder-like patterns
+    var pat1 = [1,0,1,1,1,0,1,0,0,0,0], pat2 = [0,0,0,0,1,0,1,1,1,0,1];
+    function matchAt(line, i, pat) { for (var k = 0; k < 11; k++) if (line[i + k] !== pat[k]) return false; return true; }
+    function scan(line) {
+      var s = 0;
+      for (var i = 0; i + 11 <= line.length; i++)
+        if (matchAt(line, i, pat1) || matchAt(line, i, pat2)) s += 40;
+      return s;
+    }
+    for (y = 0; y < size; y++) score += scan(m[y]);
+    for (x = 0; x < size; x++) score += scan(m.map(function (r) { return r[x]; }));
+    // Rule 4: dark ratio
+    var dark = 0;
+    m.forEach(function (row) { row.forEach(function (v) { dark += v; }); });
+    var percent = dark * 100 / (size * size);
+    var lo = Math.floor(percent / 5) * 5, hi = lo + 5;
+    score += Math.min(Math.abs(lo - 50), Math.abs(hi - 50)) / 5 * 10;
+    return score;
+  }
+
+  function encode(text, forceMask) {
+    var bytes = Array.from(new TextEncoder().encode(text));
+    var version = 0;
+    for (var v = 1; v <= 10; v++) {
+      var headerBits = 4 + (v >= 10 ? 16 : 8);
+      if (headerBits + bytes.length * 8 <= dataCapacity(v) * 8) { version = v; break; }
+    }
+    if (!version) throw new Error("Text too long for QR (max ~213 bytes)");
+    var data = encodeData(bytes, version);
+    var codewords = interleave(data, version);
+    var base = makeMatrix(version);
+    placeData(base, codewords, version);
+    var best = null, bestScore = Infinity;
+    for (var mask = 0; mask < 8; mask++) { if (forceMask !== undefined && mask !== forceMask) continue;
+      var m = applyMaskAndFormat(base, mask, version);
+      var s = penalty(m);
+      if (s < bestScore) { bestScore = s; best = m; }
+    }
+    return best;
+  }
+
+  global.QREncode = encode;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script data-inline="app">
+/* Free tools — everything runs locally in the browser. No uploads, no tracking. */
+(function () {
+  "use strict";
+  var lang = document.documentElement.lang === "en" ? "en" : "ar";
+  var T = {
+    ar: { before: "الحجم قبل", after: "الحجم بعد", download: "تنزيل الصورة", saved: "وفّرت",
+          pick: "اختر صورة أولًا", years: "سنة", months: "شهر", days: "يوم",
+          totalDays: "مجموع الأيام", nextBirthday: "عيد ميلادك القادم بعد", day: "يوم",
+          nisab: "النصاب", zakatable: "المال الخاضع للزكاة", zakatDue: "الزكاة المستحقة (2.5%)",
+          belowNisab: "مالك أقل من النصاب، فلا زكاة مستحقة في هذه الحسابات.",
+          hijri: "التاريخ الهجري", gregorian: "التاريخ الميلادي", invalid: "تأكد من التاريخ المدخل" },
+    en: { before: "Size before", after: "Size after", download: "Download image", saved: "You saved",
+          pick: "Choose an image first", years: "years", months: "months", days: "days",
+          totalDays: "Total days", nextBirthday: "Your next birthday is in", day: "days",
+          nisab: "Nisab threshold", zakatable: "Zakatable wealth", zakatDue: "Zakat due (2.5%)",
+          belowNisab: "Your wealth is below the nisab, so no zakat is due on these figures.",
+          hijri: "Hijri date", gregorian: "Gregorian date", invalid: "Please check the date entered" }
+  }[lang];
+
+  function fmtBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(2) + " MB";
+  }
+  function fmtNum(n) { return n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 }); }
+  function el(id) { return document.getElementById(id); }
+  function showResult(html) { var r = el("result"); r.innerHTML = html; r.classList.add("show"); }
+
+  /* ---------- shared image loading ---------- */
+  function loadImage(file, cb) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () { cb(img, url); };
+    img.src = url;
+  }
+  function setupDrop(onFile) {
+    var drop = el("drop"), input = el("file");
+    if (!drop) return;
+    drop.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () { if (input.files[0]) onFile(input.files[0]); });
+    ["dragover", "dragenter"].forEach(function (e) {
+      drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (e) {
+      drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove("over"); });
+    });
+    drop.addEventListener("drop", function (ev) {
+      var f = ev.dataTransfer.files[0]; if (f) onFile(f);
+    });
+  }
+  function renderToBlob(img, maxWidth, type, quality, cb) {
+    var scale = maxWidth && img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    var ctx = canvas.getContext("2d");
+    if (type === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(cb, type, quality);
+  }
+  function downloadLink(blob, filename) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.className = "btn";
+    a.textContent = T.download;
+    return a;
+  }
+
+  /* ---------- 1) image compressor ---------- */
+  if (el("tool-compress")) {
+    var currentFile = null;
+    setupDrop(function (file) {
+      currentFile = file;
+      el("filename").textContent = file.name + " — " + fmtBytes(file.size);
+      compress();
+    });
+    ["quality", "maxwidth", "format"].forEach(function (id) {
+      el(id).addEventListener("input", function () {
+        el("quality-val").textContent = el("quality").value + "%";
+        if (currentFile) compress();
+      });
+    });
+    function compress() {
+      loadImage(currentFile, function (img) {
+        var type = el("format").value;
+        renderToBlob(img, parseInt(el("maxwidth").value, 10) || 0, type,
+          parseInt(el("quality").value, 10) / 100, function (blob) {
+            var saved = currentFile.size - blob.size;
+            var pct = currentFile.size ? Math.round(saved / currentFile.size * 100) : 0;
+            var ext = type === "image/webp" ? "webp" : "jpg";
+            showResult(
+              '<div class="kv"><span>' + T.before + '</span><b>' + fmtBytes(currentFile.size) + '</b></div>' +
+              '<div class="kv"><span>' + T.after + '</span><b>' + fmtBytes(blob.size) + '</b></div>' +
+              (saved > 0 ? '<p class="big">' + T.saved + " " + pct + "%</p>" : "") +
+              '<div id="dl"></div>');
+            el("dl").appendChild(downloadLink(blob, "compressed." + ext));
+            var prev = el("preview");
+            prev.src = URL.createObjectURL(blob); prev.style.display = "block";
+          });
+      });
+    }
+  }
+
+  /* ---------- 2) image converter ---------- */
+  if (el("tool-convert")) {
+    var convFile = null;
+    setupDrop(function (file) {
+      convFile = file;
+      el("filename").textContent = file.name + " — " + fmtBytes(file.size);
+      convert();
+    });
+    el("format").addEventListener("change", function () { if (convFile) convert(); });
+    function convert() {
+      loadImage(convFile, function (img) {
+        var type = el("format").value;
+        var ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[type];
+        renderToBlob(img, 0, type, 0.92, function (blob) {
+          showResult('<div class="kv"><span>' + T.before + '</span><b>' + fmtBytes(convFile.size) +
+            '</b></div><div class="kv"><span>' + T.after + '</span><b>' + fmtBytes(blob.size) +
+            '</b></div><div id="dl"></div>');
+          var base = convFile.name.replace(/\.[^.]+$/, "") || "image";
+          el("dl").appendChild(downloadLink(blob, base + "." + ext));
+          var prev = el("preview");
+          prev.src = URL.createObjectURL(blob); prev.style.display = "block";
+        });
+      });
+    }
+  }
+
+  /* ---------- 3) QR generator ---------- */
+  if (el("tool-qr")) {
+    function drawQR() {
+      var text = el("qrtext").value.trim();
+      var canvas = el("qrcanvas"), ctx = canvas.getContext("2d");
+      if (!text) { ctx.clearRect(0, 0, canvas.width, canvas.height); el("result").classList.remove("show"); return; }
+      var matrix;
+      try { matrix = window.QREncode(text); }
+      catch (e) { showResult("<p>" + e.message + "</p>"); return; }
+      var n = matrix.length, border = 4, scale = Math.floor(640 / (n + border * 2));
+      canvas.width = canvas.height = (n + border * 2) * scale;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#17203a";
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+        if (matrix[y][x]) ctx.fillRect((x + border) * scale, (y + border) * scale, scale, scale);
+      canvas.toBlob(function (blob) {
+        showResult('<div id="dl"></div>');
+        var a = downloadLink(blob, "qr-code.png");
+        a.textContent = lang === "ar" ? "تنزيل رمز QR" : "Download QR code";
+        el("dl").appendChild(a);
+      }, "image/png");
+    }
+    el("qrtext").addEventListener("input", drawQR);
+    drawQR();
+  }
+
+  /* ---------- 4) Hijri <-> Gregorian ---------- */
+  var hijriFmt = null;
+  try { hijriFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }); }
+  catch (e) { /* older browser */ }
+  function gregToHijri(date) {
+    var parts = {};
+    hijriFmt.formatToParts(date).forEach(function (p) { parts[p.type] = parseInt(p.value, 10); });
+    return { y: parts.year, m: parts.month, d: parts.day };
+  }
+  function hijriToGreg(hy, hm, hd) {
+    // binary search a Gregorian day whose Hijri date matches
+    var lo = Date.UTC(622, 6, 16), hi = Date.UTC(2200, 0, 1), day = 86400000;
+    function key(h) { return h.y * 10000 + h.m * 100 + h.d; }
+    var target = hy * 10000 + hm * 100 + hd;
+    while (lo <= hi) {
+      var mid = Math.floor((lo + hi) / 2 / day) * day;
+      var h = gregToHijri(new Date(mid + 12 * 3600000));
+      var k = key(h);
+      if (k === target) return new Date(mid);
+      if (k < target) lo = mid + day; else hi = mid - day;
+    }
+    return null;
+  }
+  if (el("tool-hijri")) {
+    var today = new Date();
+    el("gdate").value = today.toISOString().slice(0, 10);
+    function fromGreg() {
+      var v = el("gdate").value; if (!v || !hijriFmt) return;
+      var d = new Date(v + "T12:00:00");
+      var h = gregToHijri(d);
+      el("hy").value = h.y; el("hm").value = h.m; el("hd").value = h.d;
+      var label = new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "en-u-ca-islamic-umalqura",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+      showResult('<p class="note">' + T.hijri + '</p><p class="big">' + label + "</p>");
+    }
+    function fromHijri() {
+      var hy = +el("hy").value, hm = +el("hm").value, hd = +el("hd").value;
+      if (!hy || hm < 1 || hm > 12 || hd < 1 || hd > 30 || !hijriFmt) { showResult("<p>" + T.invalid + "</p>"); return; }
+      var g = hijriToGreg(hy, hm, hd);
+      if (!g) { showResult("<p>" + T.invalid + "</p>"); return; }
+      el("gdate").value = g.toISOString().slice(0, 10);
+      var label = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(g);
+      showResult('<p class="note">' + T.gregorian + '</p><p class="big">' + label + "</p>");
+    }
+    el("gdate").addEventListener("change", fromGreg);
+    ["hy", "hm", "hd"].forEach(function (id) { el(id).addEventListener("change", fromHijri); });
+    fromGreg();
+  }
+
+  /* ---------- 5) zakat calculator ---------- */
+  function calcZakat(v) {
+    var assets = (v.cash || 0) + (v.goldGrams || 0) * (v.goldPrice || 0) +
+      (v.silverGrams || 0) * (v.silverPrice || 0) + (v.trade || 0) + (v.other || 0);
+    var net = Math.max(0, assets - (v.debts || 0));
+    var nisab = v.nisabBasis === "silver" ? 595 * (v.silverPrice || 0) : 85 * (v.goldPrice || 0);
+    return { net: net, nisab: nisab, due: nisab > 0 && net >= nisab ? net * 0.025 : 0 };
+  }
+  if (el("tool-zakat")) {
+    function update() {
+      var num = function (id) { return parseFloat(el(id).value) || 0; };
+      var r = calcZakat({
+        cash: num("cash"), goldGrams: num("gold-grams"), goldPrice: num("gold-price"),
+        silverGrams: num("silver-grams"), silverPrice: num("silver-price"),
+        trade: num("trade"), other: num("other"), debts: num("debts"),
+        nisabBasis: el("nisab-basis").value
+      });
+      showResult(
+        '<div class="kv"><span>' + T.zakatable + '</span><b>' + fmtNum(r.net) + '</b></div>' +
+        '<div class="kv"><span>' + T.nisab + '</span><b>' + fmtNum(r.nisab) + '</b></div>' +
+        (r.due > 0
+          ? '<p class="note">' + T.zakatDue + '</p><p class="big">' + fmtNum(r.due) + "</p>"
+          : "<p>" + T.belowNisab + "</p>"));
+    }
+    document.querySelectorAll("#tool-zakat input, #tool-zakat select").forEach(function (i) {
+      i.addEventListener("input", update);
+    });
+    update();
+  }
+
+  /* ---------- 6) age calculator ---------- */
+  function calcAge(birth, now) {
+    var y = now.getFullYear() - birth.getFullYear();
+    var m = now.getMonth() - birth.getMonth();
+    var d = now.getDate() - birth.getDate();
+    if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    var totalDays = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
+      Date.UTC(birth.getFullYear(), birth.getMonth(), birth.getDate())) / 86400000);
+    var next = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+    if (next <= now) next = new Date(now.getFullYear() + 1, birth.getMonth(), birth.getDate());
+    var toNext = Math.ceil((next - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    return { y: y, m: m, d: d, totalDays: totalDays, toNext: toNext };
+  }
+  if (el("tool-age")) {
+    el("birth").addEventListener("change", function () {
+      var v = el("birth").value; if (!v) return;
+      var a = calcAge(new Date(v + "T12:00:00"), new Date());
+      if (a.y < 0) { showResult("<p>" + T.invalid + "</p>"); return; }
+      showResult('<p class="big">' + a.y + " " + T.years + " · " + a.m + " " + T.months + " · " + a.d + " " + T.days + "</p>" +
+        '<div class="kv"><span>' + T.totalDays + '</span><b>' + fmtNum(a.totalDays) + "</b></div>" +
+        '<div class="kv"><span>' + T.nextBirthday + '</span><b>' + a.toNext + " " + T.day + "</b></div>");
+    });
+  }
+
+  // exposed for logic tests
+  if (typeof module !== "undefined") module.exports = { calcZakat: calcZakat, calcAge: calcAge, gregToHijri: gregToHijri, hijriToGreg: hijriToGreg };
+})();
+
+</script>
+</body></html>
