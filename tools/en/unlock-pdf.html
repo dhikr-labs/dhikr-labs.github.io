@@ -1,0 +1,3056 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-S0JL89PGTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Remove the password from a PDF whose password you know and download an unlocked copy, in your browser with no uploads." />
+<link rel="icon" href="data:," />
+<title>Remove PDF Password — Unlock a PDF You Know</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f6f5; --surface:#ffffff; --surface-2:#eef3f1; --ink:#0d1f1a; --muted:#5b6f68;
+  --line:#dde6e2; --brand:#0a7c5c; --brand-soft:#e2f2ec;
+  --danger:#c0392b; --shadow:0 10px 30px rgba(13,31,26,.08);
+  --shadow-lg:0 24px 60px rgba(13,31,26,.14); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b1412; --surface:#13201c; --surface-2:#1a2a25; --ink:#eaf3f0; --muted:#9db4ab;
+    --line:#243832; --brand:#1db488; --brand-soft:#14352a; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.5); }
+}
+:root[data-theme="dark"]{ --bg:#0b1412; --surface:#13201c; --surface-2:#1a2a25; --ink:#eaf3f0; --muted:#9db4ab;
+  --line:#243832; --brand:#1db488; --brand-soft:#14352a; --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 24px 60px rgba(0,0,0,.5); }
+:root[data-theme="light"]{ --bg:#f3f6f5; --surface:#ffffff; --surface-2:#eef3f1; --ink:#0d1f1a; --muted:#5b6f68;
+  --line:#dde6e2; --brand:#0a7c5c; --brand-soft:#e2f2ec; --shadow:0 10px 30px rgba(13,31,26,.08); --shadow-lg:0 24px 60px rgba(13,31,26,.14); }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip;max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer}
+a{color:var(--brand)}
+img,canvas{max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:plaintext}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;gap:12px;padding:12px 0;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:4px;text-align:start;min-height:44px;min-width:0}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#0a7c5c,#0d5c46);
+  display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 6px 16px rgba(10,124,92,.35)}
+.brand-name{font-weight:700;font-size:1.12rem;line-height:1.2;white-space:nowrap}
+.brand-sub{font-size:.74rem;color:var(--muted);line-height:1.2;white-space:nowrap}
+.header-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex:none}
+.lang-toggle{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang-toggle button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:600;
+  font-size:.9rem;color:var(--muted);min-height:36px;transition:.2s}
+.lang-toggle button.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  display:grid;place-items:center;color:var(--muted);flex:none}
+.hero{position:relative;overflow:hidden;padding:56px 0 40px}
+.hero::before{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(var(--line) 1.4px,transparent 1.4px);background-size:26px 26px;
+  mask-image:linear-gradient(to bottom,black 0%,transparent 92%);opacity:.8}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,5.2vw,3.3rem);line-height:1.3;margin:0 0 14px;font-weight:700}
+.hero h1 .hl{color:var(--brand)}
+.hero p.lead{font-size:1.12rem;color:var(--muted);margin:0 0 26px;max-width:34em}
+.search-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:16px;padding:6px 16px;box-shadow:var(--shadow);max-width:520px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--brand)}
+.search-box svg{color:var(--muted);flex:none}
+.search-box input{border:0;outline:0;background:transparent;flex:1;padding:12px 0;font-size:1rem;min-width:0}
+.trust{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.trust span{display:inline-flex;align-items:center;gap:7px;background:var(--brand-soft);color:var(--brand);
+  font-weight:600;font-size:.86rem;padding:7px 14px;border-radius:999px}
+:root[data-theme="dark"] .trust span{color:#3fd3a7}
+@media (prefers-color-scheme:dark){.trust span{color:#3fd3a7}}
+.hero-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hero-tile{aspect-ratio:1;border-radius:22px;display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
+.hero-tile:nth-child(2),.hero-tile:nth-child(5){transform:translateY(16px)}
+.section-head{display:flex;align-items:baseline;gap:14px;margin:26px 0 18px;flex-wrap:wrap}
+.section-head h2{font-size:1.5rem;margin:0}
+.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:8px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:24px;text-align:start;width:100%;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;min-width:0}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--tool)}
+.card .tile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;
+  background:var(--tool);box-shadow:0 8px 20px color-mix(in srgb,var(--tool) 45%,transparent)}
+.card h3{margin:4px 0 0;font-size:1.18rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem;flex:1}
+.card .open{font-weight:700;color:var(--tool);display:inline-flex;align-items:center;gap:7px;font-size:.95rem}
+[dir="rtl"] .card .open svg{transform:scaleX(-1)}
+.card .badge{position:absolute;top:18px;inset-inline-end:18px;background:var(--surface-2);
+  color:var(--muted);font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.no-results{text-align:center;color:var(--muted);padding:44px 0;display:none}
+.why{margin:44px 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.why>div{padding:26px;display:flex;gap:15px;align-items:flex-start;min-width:0}
+.why>div+div{border-inline-start:1px solid var(--line)}
+.why .w-ic{width:46px;height:46px;flex:none;border-radius:13px;background:var(--brand-soft);
+  color:var(--brand);display:grid;place-items:center}
+.why h3{margin:0 0 3px;font-size:1.02rem}
+.why p{margin:0;color:var(--muted);font-size:.9rem}
+#toolView{display:none;padding:30px 0 10px}
+.back-btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:9px 18px;font-weight:600;min-height:42px}
+.back-btn:hover{border-color:var(--brand);color:var(--brand)}
+[dir="rtl"] .back-btn svg{transform:scaleX(-1)}
+.tool-head{display:flex;gap:16px;align-items:center;margin:24px 0 20px;min-width:0}
+.tool-head .tile{width:68px;height:68px;border-radius:19px;display:grid;place-items:center;color:#fff;
+  background:var(--tool);flex:none;box-shadow:0 10px 24px color-mix(in srgb,var(--tool) 45%,transparent)}
+.tool-head>div{min-width:0}
+.tool-head h2{margin:0;font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.35}
+.tool-head p{margin:2px 0 0;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px;box-shadow:var(--shadow)}
+.panel-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.panel-grid>*,.inline-2>*,.inline-3>*,.grid>*{min-width:0}
+label.f-label{display:block;font-weight:600;margin:0 0 8px;font-size:.95rem}
+.field{margin-bottom:18px;min-width:0}
+input[type="text"],input[type="number"],input[type="tel"],input[type="email"],input[type="password"],select,textarea{
+  width:100%;background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;
+  padding:12px 14px;outline:0;transition:border-color .2s;min-height:48px;font-size:16px}
+textarea{resize:vertical;min-height:96px}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+.search-box input[type="text"]{background:transparent;border:0;padding:12px 0;min-height:0}
+input[type="range"]{width:100%;accent-color:var(--brand);height:36px}
+input[type="color"]{width:56px;height:48px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--surface-2);padding:5px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:13px;
+  padding:13px 26px;font-weight:700;font-size:1rem;min-height:50px;transition:.2s;text-decoration:none;text-align:center}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(10,124,92,.3)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn-block{width:100%}
+.dropzone{border:2px dashed var(--line);border-radius:16px;padding:30px 18px;text-align:center;
+  cursor:pointer;transition:.2s;background:var(--surface-2)}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-soft)}
+.dropzone .dz-ic{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:var(--surface);
+  display:grid;place-items:center;color:var(--brand);box-shadow:var(--shadow)}
+.dropzone strong{display:block;font-size:1.05rem}
+.dropzone span{color:var(--muted);font-size:.9rem}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:14px}
+.thumb{position:relative;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface-2)}
+.thumb img{width:100%;height:92px;object-fit:cover;display:block}
+.thumb .t-meta{font-size:.72rem;color:var(--muted);padding:6px 8px;line-height:1.45;word-break:break-all}
+.thumb .t-remove{position:absolute;top:6px;inset-inline-end:6px;width:28px;height:28px;border-radius:50%;
+  border:0;background:rgba(0,0,0,.62);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.result{display:none;margin-top:20px;background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);
+  border-radius:14px;padding:18px}
+.result .r-title{font-weight:700;color:var(--brand);margin-bottom:6px}
+:root[data-theme="dark"] .result .r-title{color:#3fd3a7}
+@media (prefers-color-scheme:dark){.result .r-title{color:#3fd3a7}}
+.result .r-line,.rows .r-line{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:.95rem}
+.result .r-line b,.rows .r-line b{font-variant-numeric:tabular-nums;text-align:end}
+.result-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:13px;padding:10px 12px;margin-top:10px}
+.result-item img{width:52px;height:52px;object-fit:cover;border-radius:9px;flex:none}
+.result-item .ri-info{flex:1;min-width:0;font-size:.86rem;line-height:1.5}
+.result-item .ri-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-item .ri-dl{flex:none;background:var(--brand);color:#fff;border-radius:10px;padding:10px 16px;
+  font-weight:700;text-decoration:none;font-size:.9rem}
+.compare{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:var(--surface-2);height:260px;display:none;margin-top:16px;direction:ltr}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.compare .cmp-tag{position:absolute;top:10px;background:rgba(0,0,0,.62);color:#fff;font-size:.75rem;
+  font-weight:700;padding:4px 11px;border-radius:999px;z-index:3}
+.compare input[type="range"]{position:absolute;inset-inline:0;bottom:6px;z-index:4;width:100%}
+.seg{display:flex;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px}
+.seg button{flex:1 1 auto;border:0;background:transparent;border-radius:9px;padding:10px 10px;font-weight:600;
+  color:var(--muted);min-height:44px;transition:.2s;white-space:nowrap}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hint{color:var(--muted);font-size:.86rem;margin-top:6px}
+.error{display:none;background:#fdecea;color:var(--danger);border:1px solid #f5c6c0;
+  border-radius:12px;padding:12px 16px;margin-top:16px;font-weight:600;font-size:.92rem}
+@media (prefers-color-scheme:dark){.error{background:#3a1712;border-color:#5c241c}}
+.big-result{text-align:center;padding:26px 16px;background:var(--surface-2);border-radius:16px;margin-top:6px}
+.big-result .big{font-size:clamp(1.5rem,5vw,2.3rem);font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.big-result .sub{color:var(--muted);margin-top:4px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.stat{background:var(--surface-2);border-radius:14px;padding:18px 8px;text-align:center;min-width:0}
+.stat .v{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.stat .k{color:var(--muted);font-size:.85rem}
+.rows{margin-top:16px}
+.rows .r-line{padding:10px 2px;border-bottom:1px dashed var(--line)}
+.rows .r-line:last-child{border-bottom:0}
+.qr-stage{display:grid;place-items:center;background:var(--surface-2);border-radius:16px;
+  padding:26px;min-height:300px;position:relative}
+.qr-stage img,.qr-stage canvas{max-width:100%;height:auto;border-radius:8px}
+.qr-empty{color:var(--muted);text-align:center}
+.qr-logo-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:64px;height:64px;object-fit:contain;background:#fff;
+  border-radius:12px;padding:5px;display:none;pointer-events:none}
+.inline-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.inline-3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.date-picker{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+.date-picker label{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:5px}
+.date-picker select{padding:12px 8px}
+.steps{margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{display:flex;gap:13px;align-items:flex-start;min-width:0}
+.step .n{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tool);color:#fff;
+  display:grid;place-items:center;font-weight:700}
+.step p{margin:4px 0 0;color:var(--muted);font-size:.93rem}
+.other-tools{margin:34px 0 6px}
+.other-tools h3{margin:0 0 13px;font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:999px;padding:9px 17px;font-weight:600;min-height:44px;transition:.2s}
+.chip:hover{border-color:var(--tool,var(--brand));color:var(--tool,var(--brand))}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:var(--tool);flex:none}
+.event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.event-card{background:var(--surface-2);border-radius:15px;padding:18px;text-align:center}
+.event-card .e-name{font-weight:700}
+.event-card .e-days{font-size:1.9rem;font-weight:700;color:var(--brand);line-height:1.25}
+.event-card .e-date{color:var(--muted);font-size:.87rem}
+.progress{height:14px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;background:var(--brand);border-radius:999px;transition:width .35s;width:0}
+.bar-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;
+  padding:7px 0;font-size:.9rem}
+.bar-row .bar-track{height:11px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.bar-row .bar-fill{height:100%;background:var(--brand);border-radius:999px;transition:width .35s}
+.pass-stage{display:grid;place-items:center;background:var(--surface-2);border-radius:16px;padding:22px;min-height:300px}
+#passCanvas{border-radius:8px;box-shadow:var(--shadow);touch-action:none;cursor:grab;background:#fff}
+#passCanvas:active{cursor:grabbing}
+.life-canvas{display:block;width:min(520px,100%);height:auto;margin:14px auto 0;
+  background:var(--surface-2);border-radius:14px;padding:10px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted)}
+.footer-in{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 20px}
+.footer-links button{background:none;border:0;color:var(--muted);font-weight:600;padding:8px 2px;min-height:40px}
+.footer-links button:hover{color:var(--brand)}
+.toast{position:fixed;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  inset-inline-start:50%;transform:translate(50%,80px);background:var(--ink);color:var(--bg);
+  padding:13px 24px;border-radius:999px;font-weight:600;box-shadow:var(--shadow-lg);
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.2),visibility .35s;z-index:99;max-width:90vw;text-align:center;visibility:hidden;opacity:0}
+[dir="ltr"] .toast{transform:translate(-50%,80px)}
+.toast.show{transform:translate(50%,0);visibility:visible;opacity:1}
+[dir="ltr"] .toast.show{transform:translate(-50%,0)}
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-in{grid-template-columns:minmax(0,1fr);gap:30px}
+  .hero-art{max-width:380px}
+  .why{grid-template-columns:minmax(0,1fr)}
+  .why>div+div{border-inline-start:0;border-top:1px solid var(--line)}
+  .panel-grid{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .event-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:34px 0 26px}
+  .panel{padding:20px 16px}
+  .brand-sub{display:none}
+  .brand-name{font-size:1rem}
+  .brand-mark{width:38px;height:38px}
+  .lang-toggle button{padding:6px 11px;font-size:.85rem}
+  .icon-btn{width:38px;height:38px}
+  .header-actions{gap:7px}
+  .stat-grid{gap:9px}
+  .stat .v{font-size:1.3rem}
+  .tool-head{gap:12px}
+  .tool-head .tile{width:54px;height:54px;border-radius:15px;flex:none}
+  .inline-2{grid-template-columns:minmax(0,1fr)}
+  .inline-3{gap:9px}
+  .date-picker{gap:8px}
+  .date-picker select{padding:12px 4px;font-size:15px}
+  .bar-row{grid-template-columns:86px minmax(0,1fr) auto}
+  .result-item .ri-dl{padding:10px 12px}
+  .compare{height:220px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:var(--surface);
+  padding:13px 15px;min-height:0;resize:vertical;line-height:1.7}
+textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.check-list{display:grid;gap:10px}
+.check-list label{display:flex;align-items:center;gap:10px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:600}
+.check-list input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+</style>
+<link rel="canonical" href="https://dhikr-labs.github.io/tools/en/unlock-pdf.html" />
+<link rel="alternate" hreflang="ar" href="https://dhikr-labs.github.io/tools/unlock-pdf.html" />
+<link rel="alternate" hreflang="en" href="https://dhikr-labs.github.io/tools/en/unlock-pdf.html" />
+<link rel="alternate" hreflang="x-default" href="https://dhikr-labs.github.io/tools/unlock-pdf.html" />
+<meta property="og:title" content="Remove PDF Password — Unlock a PDF You Know" />
+<meta property="og:description" content="Remove the password from a PDF whose password you know and download an unlocked copy, in your browser with no uploads." />
+<meta property="og:url" content="https://dhikr-labs.github.io/tools/en/unlock-pdf.html" />
+<meta property="og:type" content="website" />
+<meta name="robots" content="index,follow" />
+</head>
+<body>
+<header>
+  <div class="wrap header-in">
+    <button class="brand" id="brandBtn" aria-label="أدوات مجانية">
+      <span class="brand-mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>
+      <span><span class="brand-name" data-i18n="brand">أدوات مجانية</span><br><span class="brand-sub" data-i18n="brandSub">سريعة · بدون تسجيل · خصوصية كاملة</span></span>
+    </button>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="الوضع الليلي / النهاري">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="langAr" class="active">العربية</button>
+        <button id="langEn">English</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="homeView">
+    <div class="hero">
+      <div class="hero-in">
+        <div>
+          <h1><span data-i18n="hero1">كل أدواتك اليومية،</span><br><span class="hl" data-i18n="hero2">في مكان واحد</span></h1>
+          <p class="lead" data-i18n="heroLead">اضغط دفعات صور لحجم تختاره، اصنع صورة جواز، حوّل PDF، أنشئ QR بشعارك، واحسب الزكاة والعمر والتواريخ — مجانًا وبدون أن تغادر ملفاتك جهازك.</p>
+          <div class="search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" data-i18n-ph="searchPh" placeholder="ابحث عن أداة… مثال: ضغط صورة، PDF، زكاة" autocomplete="off">
+          </div>
+          <div class="trust">
+            <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="trust1">بدون تسجيل</span></span>
+            <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n="trust2">ملفاتك لا تغادر جهازك</span></span>
+            <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg><span data-i18n="trust3">نتائج فورية</span></span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-tile" style="background:#0a7c5c"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></div>
+          <div class="hero-tile" style="background:#c2410c"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg></div>
+          <div class="hero-tile" style="background:#7c3aed"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z" stroke-linecap="round"/></svg></div>
+          <div class="hero-tile" style="background:#b7791f"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+          <div class="hero-tile" style="background:#0369a1"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 15l-5-5-9 9"/></svg></div>
+          <div class="hero-tile" style="background:#db2777"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2 data-i18n="allTools">جميع الأدوات</h2>
+      <p data-i18n="allToolsSub">اختر أداة وابدأ فورًا — بدون حساب وبدون انتظار</p>
+    </div>
+    <div class="grid" id="toolGrid"></div>
+    <p class="no-results" id="noResults" data-i18n="noResults">لا توجد أداة مطابقة لبحثك. جرّب كلمة أخرى.</p>
+
+    <div class="why">
+      <div>
+        <span class="w-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        <div><h3 data-i18n="why1t">خصوصية حقيقية</h3><p data-i18n="why1p">صورك وملفاتك تُعالج داخل متصفحك فقط، ولا تُرفع إلى أي خادم.</p></div>
+      </div>
+      <div>
+        <span class="w-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
+        <div><h3 data-i18n="why2t">دفعات كاملة دفعة واحدة</h3><p data-i18n="why2p">اضغط أو حوّل عشرات الصور معًا، وحدّد الحجم الذي تريده بالكيلوبايت.</p></div>
+      </div>
+      <div>
+        <span class="w-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 9.5c-.6-1-1.9-1.5-3.5-1.5-2 0-3.5 1-3.5 2.5 0 3.5 7 1.8 7 4.5 0 1.5-1.6 2.5-3.5 2.5-1.7 0-3-.7-3.6-1.8M12 5.5v13"/></svg></span>
+        <div><h3 data-i18n="why3t">مجاني بالكامل</h3><p data-i18n="why3p">كل الأدوات مجانية بدون حدود يومية وبدون علامات مائية.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="toolView">
+    <button class="back-btn" id="backBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span data-i18n="back">كل الأدوات</span>
+    </button>
+    <div class="tool-head" id="toolHead">
+      <span class="tile" id="toolHeadTile"></span>
+      <div><h2 id="toolHeadTitle"></h2><p id="toolHeadDesc"></p></div>
+    </div>
+
+    <!-- COMPRESS (batch + target size) -->
+    <div class="panel tool-panel" id="panel-compress" hidden>
+      <div class="panel-grid">
+        <div>
+          <label class="f-label" data-i18n="chooseImages">اختر صورك (واحدة أو عدة معًا)</label>
+          <div class="dropzone" id="compDrop" role="button" tabindex="0">
+            <div class="dz-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+            <strong data-i18n="dropHereMany">اسحب صورك هنا أو اضغط للاختيار</strong>
+            <span data-i18n="dropFormatsMany">حتى 30 صورة دفعة واحدة — تبقى على جهازك</span>
+          </div>
+          <input type="file" id="compFile" accept="image/*" multiple hidden>
+          <div class="batch-grid" id="compBatch"></div>
+          <div class="compare" id="compCompare">
+            <img id="compCmpBefore" alt="">
+            <img id="compCmpAfter" alt="">
+            <span class="cmp-tag" style="left:10px" data-i18n="before">قبل</span>
+            <span class="cmp-tag" style="right:10px" data-i18n="after">بعد</span>
+            <input type="range" id="compCmpRange" min="0" max="100" value="50" aria-label="compare">
+          </div>
+          <p class="hint" id="compCompareHint" style="display:none" data-i18n="compareHint">حرّك المنزلق لمقارنة أول صورة قبل الضغط وبعده.</p>
+        </div>
+        <div>
+          <div class="field">
+            <label class="f-label" data-i18n="presets">إعدادات جاهزة</label>
+            <div class="chips" id="compPresets">
+              <button class="chip" data-preset="whatsapp" data-i18n="presetWhatsapp">واتساب</button>
+              <button class="chip" data-preset="email" data-i18n="presetEmail">بريد إلكتروني</button>
+              <button class="chip" data-preset="website" data-i18n="presetWebsite">موقع ويب</button>
+              <button class="chip" data-preset="form" data-i18n="presetForm">رفع لاستمارة (أقل من 200KB)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="f-label" data-i18n="compressMode">طريقة الضغط</label>
+            <div class="seg" id="compModeSeg">
+              <button data-mode="quality" class="active" data-i18n="modeQuality">حسب الجودة</button>
+              <button data-mode="target" data-i18n="modeTarget">حجم مستهدف KB</button>
+            </div>
+          </div>
+          <div class="field" id="compQualityField">
+            <label class="f-label"><span data-i18n="quality">جودة الضغط</span>: <b class="num" id="compQualityVal">75%</b></label>
+            <input type="range" id="compQuality" min="10" max="95" value="75">
+            <p class="hint" data-i18n="qualityHint">جودة أقل = حجم أصغر. 75% مناسبة لمعظم الصور والواتساب.</p>
+          </div>
+          <div class="field" id="compTargetField" hidden>
+            <label class="f-label" data-i18n="targetSize">الحجم المستهدف لكل صورة (KB)</label>
+            <input type="number" id="compTarget" min="10" max="10240" value="200">
+            <p class="hint" data-i18n="targetHint">نبحث تلقائيًا عن أفضل جودة تبقي الصورة تحت هذا الحجم.</p>
+          </div>
+          <div class="inline-2">
+            <div class="field">
+              <label class="f-label" data-i18n="maxWidth">أقصى عرض للصورة</label>
+              <select id="compMaxW">
+                <option value="0" data-i18n="originalSize">الحجم الأصلي</option>
+                <option value="1920">1920px</option>
+                <option value="1600">1600px</option>
+                <option value="1280" selected>1280px</option>
+                <option value="800">800px</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f-label" data-i18n="outputFormat">صيغة الإخراج</label>
+              <select id="compFormat">
+                <option value="auto" data-i18n="autoFormat">تلقائي (الأفضل للحجم)</option>
+                <option value="image/jpeg">JPG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="compBtn" disabled data-i18n="compressNow">اضغط الصور الآن</button>
+          <div class="error" id="compError"></div>
+          <div class="result" id="compResult">
+            <div class="r-title" data-i18n="doneCompress">تم الضغط بنجاح ✓</div>
+            <div class="r-line"><span data-i18n="totalBefore">المجموع قبل</span><b class="num" id="compBefore"></b></div>
+            <div class="r-line"><span data-i18n="totalAfter">المجموع بعد</span><b class="num" id="compAfter"></b></div>
+            <div class="r-line"><span data-i18n="saved">وفّرت</span><b class="num" id="compSaved"></b></div>
+            <div id="compResultList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="steps" data-steps="compress"></div>
+    </div>
+
+    <!-- CONVERT (batch) -->
+    <div class="panel tool-panel" id="panel-convert" hidden>
+      <div class="panel-grid">
+        <div>
+          <label class="f-label" data-i18n="chooseImages">اختر صورك (واحدة أو عدة معًا)</label>
+          <div class="dropzone" id="convDrop" role="button" tabindex="0">
+            <div class="dz-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+            <strong data-i18n="dropHereMany">اسحب صورك هنا أو اضغط للاختيار</strong>
+            <span data-i18n="dropFormatsMany">حتى 30 صورة دفعة واحدة — تبقى على جهازك</span>
+          </div>
+          <input type="file" id="convFile" accept="image/*" multiple hidden>
+          <div class="batch-grid" id="convBatch"></div>
+        </div>
+        <div>
+          <div class="field">
+            <label class="f-label" data-i18n="convertTo">حوّل إلى</label>
+            <div class="seg" id="convSeg">
+              <button data-fmt="image/jpeg" class="active">JPG</button>
+              <button data-fmt="image/png">PNG</button>
+              <button data-fmt="image/webp">WebP</button>
+            </div>
+            <p class="hint" data-i18n="convertHint">PNG للشفافية والشعارات، JPG للصور، WebP لحجم أصغر على المواقع.</p>
+          </div>
+          <div class="field" id="convQualityField">
+            <label class="f-label"><span data-i18n="quality">الجودة</span>: <b class="num" id="convQualityVal">90%</b></label>
+            <input type="range" id="convQuality" min="30" max="100" value="90">
+          </div>
+          <div class="inline-2">
+            <div class="field">
+              <label class="f-label" data-i18n="resizeTo">تغيير العرض إلى</label>
+              <select id="convMaxW">
+                <option value="0" data-i18n="originalSize">الحجم الأصلي</option>
+                <option value="1920">1920px</option>
+                <option value="1080">1080px (إنستغرام)</option>
+                <option value="800">800px</option>
+                <option value="512">512px</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f-label" data-i18n="bgColor">خلفية الشفافية (لـJPG)</label>
+              <input type="color" id="convBg" value="#ffffff" style="width:100%">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="convBtn" disabled data-i18n="convertNow">حوّل الصور الآن</button>
+          <div class="error" id="convError"></div>
+          <div class="result" id="convResult">
+            <div class="r-title" data-i18n="doneConvert">تم التحويل بنجاح ✓</div>
+            <div id="convResultList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="steps" data-steps="convert"></div>
+    </div>
+
+    <!-- PASSPORT PHOTO -->
+    <div class="panel tool-panel" id="panel-passport" hidden>
+      <div class="panel-grid">
+        <div>
+          <label class="f-label" data-i18n="chooseImage">اختر صورة</label>
+          <div class="dropzone" id="passDrop" role="button" tabindex="0">
+            <div class="dz-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+            <strong data-i18n="dropHere">اسحب صورتك هنا أو اضغط للاختيار</strong>
+            <span data-i18n="passHint">صورة وجه واضحة بإضاءة جيدة وخلفية فاتحة</span>
+          </div>
+          <input type="file" id="passFile" accept="image/*" hidden>
+          <div class="pass-stage" id="passStage" hidden>
+            <canvas id="passCanvas" width="350" height="450"></canvas>
+          </div>
+          <p class="hint" id="passDragHint" hidden data-i18n="passDrag">اسحب الصورة بإصبعك لضبط موضع الوجه داخل الإطار.</p>
+        </div>
+        <div>
+          <div class="field">
+            <label class="f-label" data-i18n="passSize">مقاس الصورة الرسمي</label>
+            <select id="passSize"></select>
+          </div>
+          <div class="field">
+            <label class="f-label"><span data-i18n="zoom">التقريب</span>: <b class="num" id="passZoomVal">100%</b></label>
+            <input type="range" id="passZoom" min="100" max="300" value="100">
+          </div>
+          <div class="inline-2">
+            <div class="field">
+              <label class="f-label"><span data-i18n="brightness">الإضاءة</span>: <b class="num" id="passBrightVal">100%</b></label>
+              <input type="range" id="passBright" min="60" max="140" value="100">
+            </div>
+            <div class="field">
+              <label class="f-label"><span data-i18n="contrast">التباين</span>: <b class="num" id="passContrastVal">100%</b></label>
+              <input type="range" id="passContrast" min="60" max="140" value="100">
+            </div>
+          </div>
+          <div class="field">
+            <label class="f-label" data-i18n="rotate">تدوير</label>
+            <div class="chips">
+              <button class="chip" id="passRotL">↺ 90°</button>
+              <button class="chip" id="passRotR">↻ 90°</button>
+              <button class="chip" id="passReset" data-i18n="reset">إعادة ضبط</button>
+              <button class="chip" id="passChange" data-i18n="chooseImage">اختر صورة</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="passDownload" disabled data-i18n="passDownload">تنزيل الصورة الرسمية JPG</button>
+          <button class="btn btn-ghost btn-block" id="passSheet" disabled style="margin-top:10px" data-i18n="passSheet">تنزيل ورقة طباعة 10×15 فيها نسخ متعددة</button>
+          <div class="error" id="passError"></div>
+          <p class="hint" style="margin-top:14px" data-i18n="passNote">المقاس 35×45 مم هو الشائع لجوازات وهويات أوروبا. تأكد من متطلبات الجهة التي ستقدّم لها، فالخلفية والملامح لها شروط خاصة.</p>
+        </div>
+      </div>
+      <div class="steps" data-steps="passport"></div>
+    </div>
+
+    <!-- PDF -->
+    <div class="panel tool-panel" id="panel-pdf" hidden>
+      <div class="field">
+        <div class="seg" id="pdfSeg">
+          <button data-mode="img2pdf" class="active" data-i18n="img2pdf">صور ← PDF</button>
+          <button data-mode="pdf2img" data-i18n="pdf2img">PDF ← صور</button>
+        </div>
+      </div>
+      <div id="pdfImg2Pdf">
+        <div class="panel-grid">
+          <div>
+            <label class="f-label" data-i18n="chooseImages">اختر صورك (واحدة أو عدة معًا)</label>
+            <div class="dropzone" id="pdfDrop" role="button" tabindex="0">
+              <div class="dz-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+              <strong data-i18n="dropHereMany">اسحب صورك هنا أو اضغط للاختيار</strong>
+              <span data-i18n="pdfOrderHint">كل صورة تصبح صفحة، بنفس ترتيب اختيارك</span>
+            </div>
+            <input type="file" id="pdfFile" accept="image/*" multiple hidden>
+            <div class="batch-grid" id="pdfBatch"></div>
+          </div>
+          <div>
+            <div class="inline-2">
+              <div class="field">
+                <label class="f-label" data-i18n="pageSize">مقاس الصفحة</label>
+                <select id="pdfPage">
+                  <option value="a4">A4</option>
+                  <option value="letter">Letter</option>
+                  <option value="fit" data-i18n="fitImage">حسب مقاس الصورة</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="f-label" data-i18n="margin">الهامش</label>
+                <select id="pdfMargin">
+                  <option value="0" data-i18n="noMargin">بدون هامش</option>
+                  <option value="10" selected>10mm</option>
+                  <option value="20">20mm</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="f-label" data-i18n="pdfName">اسم ملف PDF</label>
+              <input type="text" id="pdfName" value="document">
+            </div>
+            <button class="btn btn-primary btn-block" id="pdfMakeBtn" disabled data-i18n="makePdf">أنشئ ملف PDF</button>
+            <div class="error" id="pdfError"></div>
+            <div class="result" id="pdfResult">
+              <div class="r-title" data-i18n="donePdf">تم إنشاء PDF بنجاح ✓</div>
+              <div class="r-line"><span data-i18n="pages">عدد الصفحات</span><b class="num" id="pdfPages"></b></div>
+              <div class="r-line"><span data-i18n="fileSize">حجم الملف</span><b class="num" id="pdfSize"></b></div>
+              <a class="btn btn-primary btn-block" id="pdfDownload" download style="margin-top:14px"><span data-i18n="downloadPdf">تنزيل ملف PDF</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="pdfPdf2Img" hidden>
+        <div class="panel-grid">
+          <div>
+            <label class="f-label" data-i18n="choosePdf">اختر ملف PDF</label>
+            <div class="dropzone" id="pdf2Drop" role="button" tabindex="0">
+              <div class="dz-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+              <strong data-i18n="dropPdf">اسحب ملف PDF هنا أو اضغط للاختيار</strong>
+              <span data-i18n="pdfStay">يبقى على جهازك — لا يُرفع لأي مكان</span>
+            </div>
+            <input type="file" id="pdf2File" accept="application/pdf" hidden>
+            <p class="hint num" id="pdf2Meta"></p>
+          </div>
+          <div>
+            <div class="inline-2">
+              <div class="field">
+                <label class="f-label" data-i18n="imgFormat">صيغة الصور</label>
+                <select id="pdf2Format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select>
+              </div>
+              <div class="field">
+                <label class="f-label" data-i18n="imgQuality">دقة الصور</label>
+                <select id="pdf2Scale">
+                  <option value="1.5" data-i18n="scaleNormal">عادية</option>
+                  <option value="2.5" selected data-i18n="scaleHigh">عالية</option>
+                  <option value="4" data-i18n="scalePrint">للطباعة</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="pdf2Btn" disabled data-i18n="convertPages">حوّل الصفحات إلى صور</button>
+            <div class="error" id="pdf2Error"></div>
+            <div class="result" id="pdf2Result">
+              <div class="r-title" data-i18n="donePages">تم تحويل الصفحات ✓</div>
+              <div id="pdf2ResultList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="steps" data-steps="pdf"></div>
+    </div>
+
+    <!-- QR (types + logo + caption) -->
+    <div class="panel tool-panel" id="panel-qr" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="field">
+            <label class="f-label" data-i18n="qrType">نوع رمز QR</label>
+            <div class="seg" id="qrTypeSeg">
+              <button data-qrtype="link" class="active" data-i18n="qrLink">رابط / نص</button>
+              <button data-qrtype="whatsapp" data-i18n="qrWhats">واتساب</button>
+              <button data-qrtype="wifi" data-i18n="qrWifi">واي فاي</button>
+              <button data-qrtype="vcard" data-i18n="qrVcard">بطاقة تواصل</button>
+              <button data-qrtype="email" data-i18n="qrMail">بريد</button>
+              <button data-qrtype="sms" data-i18n="qrSms">رسالة SMS</button>
+            </div>
+          </div>
+          <div class="qr-fields" id="qrFields-link">
+            <div class="field">
+              <label class="f-label" data-i18n="qrText">الرابط أو النص</label>
+              <textarea id="qrText" data-i18n-ph="qrPh" placeholder="مثال: https://example.com أو أي نص"></textarea>
+            </div>
+          </div>
+          <div class="qr-fields" id="qrFields-whatsapp" hidden>
+            <div class="field"><label class="f-label" data-i18n="phoneIntl">رقم الهاتف مع رمز الدولة</label>
+              <input type="tel" id="qrWaPhone" placeholder="+43 681 0000000" dir="ltr" style="text-align:left"></div>
+            <div class="field"><label class="f-label" data-i18n="qrMessage">رسالة جاهزة (اختياري)</label>
+              <input type="text" id="qrWaMsg" data-i18n-ph="qrWaMsgPh" placeholder="مرحبًا، أريد الاستفسار عن…"></div>
+          </div>
+          <div class="qr-fields" id="qrFields-wifi" hidden>
+            <div class="field"><label class="f-label" data-i18n="wifiName">اسم الشبكة</label>
+              <input type="text" id="qrWifiSsid" placeholder="MyWiFi"></div>
+            <div class="inline-2">
+              <div class="field"><label class="f-label" data-i18n="wifiPass">كلمة السر</label>
+                <input type="text" id="qrWifiPass"></div>
+              <div class="field"><label class="f-label" data-i18n="wifiSec">الحماية</label>
+                <select id="qrWifiSec"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass" data-i18n="wifiOpen">مفتوحة</option></select></div>
+            </div>
+          </div>
+          <div class="qr-fields" id="qrFields-vcard" hidden>
+            <div class="field"><label class="f-label" data-i18n="fullName">الاسم الكامل</label>
+              <input type="text" id="qrVcName"></div>
+            <div class="inline-2">
+              <div class="field"><label class="f-label" data-i18n="phone">الهاتف</label>
+                <input type="tel" id="qrVcPhone" dir="ltr" style="text-align:left"></div>
+              <div class="field"><label class="f-label" data-i18n="qrMail">البريد</label>
+                <input type="email" id="qrVcEmail" dir="ltr" style="text-align:left"></div>
+            </div>
+            <div class="field"><label class="f-label" data-i18n="org">الشركة / العمل (اختياري)</label>
+              <input type="text" id="qrVcOrg"></div>
+          </div>
+          <div class="qr-fields" id="qrFields-email" hidden>
+            <div class="field"><label class="f-label" data-i18n="qrMail">البريد</label>
+              <input type="email" id="qrEmTo" dir="ltr" style="text-align:left" placeholder="name@mail.com"></div>
+            <div class="field"><label class="f-label" data-i18n="subject">الموضوع</label>
+              <input type="text" id="qrEmSubject"></div>
+            <div class="field"><label class="f-label" data-i18n="qrMessage">الرسالة</label>
+              <textarea id="qrEmBody" style="min-height:70px"></textarea></div>
+          </div>
+          <div class="qr-fields" id="qrFields-sms" hidden>
+            <div class="field"><label class="f-label" data-i18n="phoneIntl">رقم الهاتف مع رمز الدولة</label>
+              <input type="tel" id="qrSmsPhone" dir="ltr" style="text-align:left" placeholder="+43…"></div>
+            <div class="field"><label class="f-label" data-i18n="qrMessage">الرسالة</label>
+              <input type="text" id="qrSmsMsg"></div>
+          </div>
+          <div class="inline-2">
+            <div class="field">
+              <label class="f-label" data-i18n="qrSize">حجم الصورة</label>
+              <select id="qrSize"><option value="256">256px</option><option value="512" selected>512px</option><option value="1024">1024px</option></select>
+            </div>
+            <div class="field">
+              <label class="f-label" data-i18n="qrColors">الألوان</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                <input type="color" id="qrFg" value="#0d1f1a" aria-label="QR color">
+                <input type="color" id="qrBg" value="#ffffff" aria-label="Background color">
+              </div>
+            </div>
+          </div>
+          <div class="inline-2">
+            <div class="field">
+              <label class="f-label" data-i18n="qrLogo">شعار في المنتصف (اختياري)</label>
+              <button class="btn btn-ghost btn-block" id="qrLogoBtn" data-i18n="chooseLogo">اختر صورة الشعار</button>
+              <input type="file" id="qrLogoFile" accept="image/*" hidden>
+            </div>
+            <div class="field">
+              <label class="f-label" data-i18n="qrCaption">نص تحت الرمز (اختياري)</label>
+              <input type="text" id="qrCaption" data-i18n-ph="qrCaptionPh" placeholder="مثال: امسح للتواصل واتساب">
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="qr-stage" id="qrStage">
+            <p class="qr-empty" id="qrEmpty" data-i18n="qrEmpty">املأ البيانات وسيظهر رمز QR هنا فورًا</p>
+            <div id="qrBox"></div>
+            <img class="qr-logo-overlay" id="qrLogoOverlay" alt="">
+          </div>
+          <div class="error" id="qrError"></div>
+          <button class="btn btn-primary btn-block" id="qrDownload" disabled style="margin-top:16px">
+            <span data-i18n="qrDownload">تنزيل رمز QR بصيغة PNG</span>
+          </button>
+          <button class="btn btn-ghost btn-block" id="qrCopy" disabled style="margin-top:10px">
+            <span data-i18n="qrCopy">نسخ الصورة</span>
+          </button>
+        </div>
+      </div>
+      <div class="steps" data-steps="qr"></div>
+    </div>
+
+    <!-- HIJRI (+ events + add days) -->
+    <div class="panel tool-panel" id="panel-hijri" hidden>
+      <div class="field">
+        <div class="seg" id="hijriSeg">
+          <button data-mode="g2h" class="active" data-i18n="g2h">ميلادي ← هجري</button>
+          <button data-mode="h2g" data-i18n="h2g">هجري ← ميلادي</button>
+        </div>
+      </div>
+      <div id="hijriG2H">
+        <div class="inline-2">
+          <div class="field">
+            <label class="f-label" data-i18n="gregDate">التاريخ الميلادي</label>
+            <div class="date-picker" id="gregPicker"></div>
+          </div>
+          <div class="field">
+            <label class="f-label">&nbsp;</label>
+            <button class="btn btn-ghost btn-block" id="todayBtn" data-i18n="today">تاريخ اليوم</button>
+          </div>
+        </div>
+        <div class="big-result">
+          <div class="big num" id="hijriResult">—</div>
+          <div class="sub" id="hijriResultSub"></div>
+        </div>
+        <div class="inline-2" style="margin-top:20px">
+          <div class="field">
+            <label class="f-label" data-i18n="addDays">أضف أو اطرح أيامًا من هذا التاريخ</label>
+            <input type="number" id="hijriAddDays" value="30">
+          </div>
+          <div class="field">
+            <label class="f-label" data-i18n="afterDays">النتيجة</label>
+            <div class="big-result" style="margin-top:0;padding:14px">
+              <div style="font-weight:700" class="num" id="hijriAddResult">—</div>
+              <div class="sub num" id="hijriAddSub"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="hijriH2G" hidden>
+        <div class="inline-3">
+          <div class="field">
+            <label class="f-label" data-i18n="day">اليوم</label>
+            <select id="hDay"></select>
+          </div>
+          <div class="field">
+            <label class="f-label" data-i18n="month">الشهر</label>
+            <select id="hMonth"></select>
+          </div>
+          <div class="field">
+            <label class="f-label" data-i18n="yearH">السنة الهجرية</label>
+            <select id="hYear"></select>
+          </div>
+        </div>
+        <div class="big-result">
+          <div class="big num" id="gregResult">—</div>
+          <div class="sub" id="gregResultSub"></div>
+        </div>
+      </div>
+      <h3 style="margin:28px 0 4px" data-i18n="upcoming">المناسبات القادمة</h3>
+      <div class="event-grid" id="hijriEvents"></div>
+      <p class="hint" style="margin-top:16px" data-i18n="hijriNote">التحويل وفق تقويم أم القرى. قد تختلف بداية الأشهر بيوم واحد حسب رؤية الهلال في بلدك.</p>
+      <div class="steps" data-steps="hijri"></div>
+    </div>
+
+    <!-- ZAKAT (+ karat + breakdown) -->
+    <div class="panel tool-panel" id="panel-zakat" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="inline-2">
+            <div class="field">
+              <label class="f-label" data-i18n="currency">العملة</label>
+              <select id="zCurrency">
+                <option value="€">€ يورو</option><option value="$">$ دولار</option>
+                <option value="ر.س">ر.س سعودي</option><option value="د.إ">د.إ إماراتي</option>
+                <option value="ج.م">ج.م مصري</option><option value="د.ك">د.ك كويتي</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f-label" data-i18n="nisabBasis">النصاب على أساس</label>
+              <select id="zBasis">
+                <option value="gold" data-i18n="gold85">الذهب (85 غرامًا)</option>
+                <option value="silver" data-i18n="silver595">الفضة (595 غرامًا)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label class="f-label" data-i18n="zCash">النقود والمدخرات</label>
+            <input type="number" id="zCash" min="0" step="any" placeholder="0"></div>
+          <div class="inline-3">
+            <div class="field"><label class="f-label" data-i18n="zGoldG">الذهب (غرام)</label>
+              <input type="number" id="zGoldG" min="0" step="any" placeholder="0"></div>
+            <div class="field"><label class="f-label" data-i18n="zKarat">العيار</label>
+              <select id="zKarat"><option value="24">24</option><option value="22">22</option><option value="21" selected>21</option><option value="18">18</option><option value="14">14</option></select></div>
+            <div class="field"><label class="f-label" data-i18n="zGoldP">سعر غرام 24</label>
+              <input type="number" id="zGoldP" min="0" step="any" placeholder="0"></div>
+          </div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="zSilverG">الفضة (غرام)</label>
+              <input type="number" id="zSilverG" min="0" step="any" placeholder="0"></div>
+            <div class="field"><label class="f-label" data-i18n="zSilverP">سعر غرام الفضة</label>
+              <input type="number" id="zSilverP" min="0" step="any" placeholder="0"></div>
+          </div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="zTrade">بضاعة التجارة</label>
+              <input type="number" id="zTrade" min="0" step="any" placeholder="0"></div>
+            <div class="field"><label class="f-label" data-i18n="zDebts">ديون تُخصم</label>
+              <input type="number" id="zDebts" min="0" step="any" placeholder="0"></div>
+          </div>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="sub" data-i18n="zDue">زكاتك المستحقة (2.5%)</div>
+            <div class="big num" id="zDueVal">0</div>
+            <div class="sub" id="zStatus"></div>
+            <div class="progress"><div id="zProgress"></div></div>
+            <div class="sub num" id="zProgressLabel"></div>
+          </div>
+          <div id="zBars" style="margin-top:14px"></div>
+          <div class="rows">
+            <div class="r-line"><span data-i18n="zTotal">إجمالي المال الزكوي</span><b class="num" id="zTotalVal">0</b></div>
+            <div class="r-line"><span data-i18n="zNisab">قيمة النصاب</span><b class="num" id="zNisabVal">0</b></div>
+          </div>
+          <button class="btn btn-ghost btn-block" id="zCopy" style="margin-top:16px" data-i18n="zCopy">نسخ ملخص الزكاة</button>
+          <p class="hint" style="margin-top:14px" data-i18n="zNote">أدخل سعر غرام الذهب عيار 24 اليوم في بلدك، ونحسب قيمة ذهبك حسب عياره. الزكاة تجب إذا بلغ مالك النصاب وحال عليه الحول.</p>
+        </div>
+      </div>
+      <div class="steps" data-steps="zakat"></div>
+    </div>
+
+    <!-- AGE (date selects + milestones + life weeks) -->
+    <div class="panel tool-panel" id="panel-age" hidden>
+      <div class="inline-2">
+        <div class="field">
+          <label class="f-label" data-i18n="birthDate">تاريخ الميلاد — اختر السنة مباشرة</label>
+          <div class="date-picker" id="birthPicker"></div>
+        </div>
+        <div class="field">
+          <label class="f-label" data-i18n="ageAt">احسب العمر حتى تاريخ</label>
+          <div class="date-picker" id="ageAtPicker"></div>
+        </div>
+      </div>
+      <div class="error" id="ageError"></div>
+      <div id="ageResults" hidden>
+        <div class="stat-grid">
+          <div class="stat"><div class="v num" id="ageYears">0</div><div class="k" data-i18n="years">سنة</div></div>
+          <div class="stat"><div class="v num" id="ageMonths">0</div><div class="k" data-i18n="months">شهر</div></div>
+          <div class="stat"><div class="v num" id="ageDays">0</div><div class="k" data-i18n="days">يوم</div></div>
+        </div>
+        <div class="rows">
+          <div class="r-line"><span data-i18n="totalDays">إجمالي الأيام</span><b class="num" id="ageTotalDays">0</b></div>
+          <div class="r-line"><span data-i18n="totalWeeks">إجمالي الأسابيع</span><b class="num" id="ageTotalWeeks">0</b></div>
+          <div class="r-line"><span data-i18n="totalHours">إجمالي الساعات</span><b class="num" id="ageTotalHours">0</b></div>
+          <div class="r-line"><span data-i18n="liveSeconds">ثواني عمرك (تُعدّ الآن)</span><b class="num" id="ageSeconds">0</b></div>
+          <div class="r-line"><span data-i18n="bornWeekday">يوم الولادة</span><b id="ageWeekday">—</b></div>
+          <div class="r-line"><span data-i18n="nextBirthday">عيد ميلادك القادم</span><b class="num" id="ageNext">—</b></div>
+          <div class="r-line"><span data-i18n="hijriAge">عمرك بالهجري تقريبًا</span><b class="num" id="ageHijri">—</b></div>
+          <div class="r-line"><span data-i18n="milestone10k">يومك الـ10,000</span><b class="num" id="age10k">—</b></div>
+          <div class="r-line"><span data-i18n="milestoneBillion">ثانيتك المليار</span><b class="num" id="ageBillion">—</b></div>
+          <div class="r-line"><span data-i18n="nextMilestone">المحطة القادمة (كل 1,000 يوم)</span><b class="num" id="ageNextMile">—</b></div>
+        </div>
+        <h3 style="margin:26px 0 2px" data-i18n="lifeWeeks">عمرك بالأسابيع</h3>
+        <p class="hint" data-i18n="lifeWeeksHint">كل نقطة أسبوع. الممتلئة هي الأسابيع التي عشتها، على افتراض عمر 90 سنة — اجعل الباقي يستحق.</p>
+        <canvas class="life-canvas" id="lifeCanvas" width="520" height="900"></canvas>
+      </div>
+      <div class="steps" data-steps="age"></div>
+    </div>
+
+<!-- tools-v3 -->
+
+    <!-- CURRENCY -->
+    <div class="panel tool-panel" id="panel-currency" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="field"><label class="f-label" data-i18n="curAmount">المبلغ</label>
+            <input type="number" id="curAmount" min="0" step="any" value="100"></div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="curFrom">من عملة</label>
+              <select id="curFrom"></select></div>
+            <div class="field"><label class="f-label" data-i18n="curTo">إلى عملة</label>
+              <select id="curTo"></select></div>
+          </div>
+          <button class="btn btn-ghost btn-block" id="curSwap" data-i18n="curSwap">⇄ تبديل العملتين</button>
+          <p class="hint" style="margin-top:14px" data-i18n="curNote">الأسعار استرشادية وتُحدّث يوميًا، وقد تختلف قليلًا عن سعر البنك أو الصرافة عند التحويل الفعلي.</p>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="sub" id="curResultSub">—</div>
+            <div class="big num" id="curResult">—</div>
+            <div class="sub num" id="curRate"></div>
+            <div class="sub num" id="curDate"></div>
+          </div>
+          <div class="error" id="curError"></div>
+        </div>
+      </div>
+      <div class="steps" data-steps="currency"></div>
+    </div>
+
+    <!-- PERCENTAGE -->
+    <div class="panel tool-panel" id="panel-percentage" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="pctA">النسبة %</label>
+              <input type="number" id="pctA" step="any" value="20"></div>
+            <div class="field"><label class="f-label" data-i18n="pctB">من الرقم / السعر</label>
+              <input type="number" id="pctB" step="any" value="250"></div>
+          </div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="pctOld">القيمة القديمة (للتغير)</label>
+              <input type="number" id="pctOld" step="any" value="200"></div>
+            <div class="field"><label class="f-label" data-i18n="pctNew">القيمة الجديدة</label>
+              <input type="number" id="pctNew" step="any" value="250"></div>
+          </div>
+          <p class="hint" data-i18n="pctNote">غيّر أي رقم وتظهر كل النتائج فورًا: قيمة النسبة، والسعر بعد الخصم، والتوفير، ونسبة التغير.</p>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="sub" data-i18n="pctAfterDiscount">السعر بعد الخصم</div>
+            <div class="big num" id="pctFinal">—</div>
+            <div class="sub num" id="pctSaved"></div>
+          </div>
+          <div class="rows">
+            <div class="r-line"><span id="pctOfLabel">—</span><b class="num" id="pctOfVal">—</b></div>
+            <div class="r-line"><span id="pctIsLabel">—</span><b class="num" id="pctIsVal">—</b></div>
+            <div class="r-line"><span data-i18n="pctChange">نسبة التغير</span><b class="num" id="pctChangeVal">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="steps" data-steps="percentage"></div>
+    </div>
+
+    <!-- UNITS -->
+    <div class="panel tool-panel" id="panel-units" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="field"><label class="f-label" data-i18n="unitCat">نوع الوحدة</label>
+            <select id="unitCat"></select></div>
+          <div class="field"><label class="f-label" data-i18n="unitValue">القيمة</label>
+            <input type="number" id="unitValue" step="any" value="1"></div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="unitFrom">من</label>
+              <select id="unitFrom"></select></div>
+            <div class="field"><label class="f-label" data-i18n="unitTo">إلى</label>
+              <select id="unitTo"></select></div>
+          </div>
+          <button class="btn btn-ghost btn-block" id="unitSwap" data-i18n="unitSwap">⇄ تبديل الوحدتين</button>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="sub" id="unitResultSub">—</div>
+            <div class="big num" id="unitResult">—</div>
+          </div>
+          <div class="rows" id="unitAll"></div>
+        </div>
+      </div>
+      <div class="steps" data-steps="units"></div>
+    </div>
+
+    <!-- WORD COUNTER -->
+    <div class="panel tool-panel" id="panel-words" hidden>
+      <div class="field"><label class="f-label" data-i18n="wordsLabel">الصق أو اكتب نصك هنا</label>
+        <textarea id="wordsText" rows="8" data-i18n-ph="wordsPh" placeholder="اكتب أو الصق النص…"></textarea></div>
+      <div class="stat-grid">
+        <div class="stat"><div class="v num" id="wWords">0</div><div class="k" data-i18n="wWords">كلمة</div></div>
+        <div class="stat"><div class="v num" id="wChars">0</div><div class="k" data-i18n="wChars">حرف مع المسافات</div></div>
+        <div class="stat"><div class="v num" id="wCharsNo">0</div><div class="k" data-i18n="wCharsNo">حرف بدون مسافات</div></div>
+      </div>
+      <div class="rows">
+        <div class="r-line"><span data-i18n="wSentences">الجمل</span><b class="num" id="wSentences">0</b></div>
+        <div class="r-line"><span data-i18n="wLines">الأسطر</span><b class="num" id="wLines">0</b></div>
+        <div class="r-line"><span data-i18n="wReading">وقت القراءة التقريبي</span><b class="num" id="wReading">0</b></div>
+      </div>
+      <p class="hint" style="margin-top:12px" data-i18n="wordsNote">نصك يبقى في متصفحك ولا يُرسل لأي مكان. وقت القراءة على أساس 200 كلمة في الدقيقة.</p>
+      <div class="steps" data-steps="words"></div>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="panel tool-panel" id="panel-password" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="field"><label class="f-label"><span data-i18n="pwLength">طول كلمة المرور</span>: <b class="num" id="pwLenVal">16</b></label>
+            <input type="range" id="pwLen" min="6" max="64" value="16"></div>
+          <div class="check-list">
+            <label><input type="checkbox" id="pwUpper" checked> <span data-i18n="pwUpper">حروف كبيرة A-Z</span></label>
+            <label><input type="checkbox" id="pwLower" checked> <span data-i18n="pwLower">حروف صغيرة a-z</span></label>
+            <label><input type="checkbox" id="pwNums" checked> <span data-i18n="pwNums">أرقام 0-9</span></label>
+            <label><input type="checkbox" id="pwSyms" checked> <span data-i18n="pwSyms">رموز !@#$%</span></label>
+          </div>
+          <p class="hint" style="margin-top:14px" data-i18n="pwNote">تُولّد كلمة المرور على جهازك فقط بعشوائية آمنة، ولا تُحفظ ولا تُرسل لأي مكان.</p>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="big num" id="pwOut" dir="ltr" style="font-size:clamp(1rem,3.4vw,1.4rem)">—</div>
+            <div class="progress" style="margin-top:14px"><div id="pwMeter"></div></div>
+            <div class="sub" id="pwStrength"></div>
+          </div>
+          <div class="inline-2" style="margin-top:16px">
+            <button class="btn btn-primary" id="pwGen" data-i18n="pwGen">توليد جديدة</button>
+            <button class="btn btn-ghost" id="pwCopy" data-i18n="pwCopy">نسخ</button>
+          </div>
+        </div>
+      </div>
+      <div class="steps" data-steps="password"></div>
+    </div>
+
+    <!-- WHATSAPP LINK -->
+    <div class="panel tool-panel" id="panel-whatsapp" hidden>
+      <div class="panel-grid">
+        <div>
+          <div class="inline-2">
+            <div class="field"><label class="f-label" data-i18n="waCode">رمز الدولة</label>
+              <select id="waCode"></select></div>
+            <div class="field"><label class="f-label" data-i18n="waNumber">رقم الهاتف</label>
+              <input type="tel" id="waNumber" dir="ltr" placeholder="68110396085"></div>
+          </div>
+          <div class="field"><label class="f-label" data-i18n="waMsg">رسالة جاهزة (اختياري)</label>
+            <textarea id="waMsg" rows="3" data-i18n-ph="waMsgPh" placeholder="مرحبًا، أريد الاستفسار عن…"></textarea></div>
+          <p class="hint" data-i18n="waNote">اكتب الرقم بدون صفر البداية وبدون رمز الدولة، ونبني لك الرابط. ضعه في بايو إنستغرام أو تيك توك أو على واجهة محلك.</p>
+        </div>
+        <div>
+          <div class="big-result">
+            <div class="sub" data-i18n="waYourLink">رابطك المباشر</div>
+            <div class="big num" id="waLink" dir="ltr" style="font-size:clamp(.85rem,3vw,1.05rem)">—</div>
+          </div>
+          <div class="inline-2" style="margin-top:16px">
+            <button class="btn btn-primary" id="waCopy" data-i18n="waCopy">نسخ الرابط</button>
+            <button class="btn btn-ghost" id="waOpen" data-i18n="waOpen">فتح الرابط</button>
+          </div>
+          <div class="qr-stage" id="waQrStage" style="margin-top:16px"><div id="waQr"></div></div>
+        </div>
+      </div>
+      <div class="steps" data-steps="whatsapp"></div>
+    </div>
+
+    <!-- UNLOCK PDF -->
+    <div class="panel tool-panel" id="panel-unlock" hidden>
+      <div class="panel-grid">
+        <div>
+          <label class="f-label" data-i18n="unlockChoose">اختر ملف PDF المحمي</label>
+          <div class="dropzone" id="unlockDrop" role="button" tabindex="0">
+            <div class="dz-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg></div>
+            <strong data-i18n="unlockDrop">اسحب ملف PDF هنا أو اضغط للاختيار</strong>
+            <span data-i18n="unlockDropSub">ملفك لا يغادر جهازك أبدًا</span>
+          </div>
+          <input type="file" id="unlockFile" accept="application/pdf" hidden>
+          <div class="field" style="margin-top:18px"><label class="f-label" data-i18n="unlockPw">كلمة سر الملف (التي تعرفها)</label>
+            <input type="password" id="unlockPw" dir="ltr" autocomplete="off"></div>
+          <button class="btn btn-primary btn-block" id="unlockBtn" disabled data-i18n="unlockBtn">إزالة كلمة السر وتنزيل النسخة المفتوحة</button>
+          <div class="error" id="unlockError"></div>
+        </div>
+        <div>
+          <div class="result" id="unlockResult">
+            <div class="r-title" data-i18n="unlockDone">تمت إزالة كلمة السر ✓</div>
+            <div id="unlockResultList"></div>
+          </div>
+          <p class="hint" data-i18n="unlockNote">تعمل هذه الأداة فقط إذا كنت تعرف كلمة السر، مثل ملفات البنك أو الشغل التي تريد إرسالها بدون كلمة سر كل مرة. لا تستطيع استرجاع كلمة سر منسية. تُعاد كتابة الصفحات كصور عالية الدقة، فالنص في النسخة الجديدة غير قابل للنسخ أو البحث.</p>
+        </div>
+      </div>
+      <div class="steps" data-steps="unlock"></div>
+    </div>
+
+    <div class="other-tools">
+      <h3 data-i18n="otherTools">أدوات أخرى قد تحتاجها</h3>
+      <div class="chips" id="otherChips"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-in">
+    <div>
+      <strong style="color:var(--ink)" data-i18n="brand">أدوات مجانية</strong>
+      <div style="font-size:.88rem" data-i18n="footerNote">كل الأدوات تعمل داخل متصفحك — لا تُرفع ملفاتك إلى أي مكان.</div>
+    </div>
+    <div class="footer-links" id="footerLinks"></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+var ICONS = {
+  compress:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
+  convert:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  passport:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1.2-2 2.9-3 5-3s3.8 1 5 3"/></svg>',
+  pdf:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>',
+  qr:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z" stroke-linecap="round"/></svg>',
+  hijri:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  zakat:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+  age:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+
+  currency:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.7 0-3 .9-3 2.1 0 2.8 6 1.5 6 4 0 1.2-1.3 2.1-3 2.1-1.3 0-2.5-.5-3.1-1.4"/></svg>',
+  percentage:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+  units:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17 17 3l4 4L7 21l-4-4z"/><path d="m8 12 2 2M11 9l2 2M14 6l2 2"/></svg>',
+  words:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  password:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 5l2.5 2.5M14 8l2 2"/></svg>',
+  whatsapp:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.5-4.5 0-8.5-4-8.5-8.5 0-1.5 1-2.7 2.5-3l1 2.5L9 9.5z"/></svg>',
+  unlock:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/><circle cx="12" cy="16" r="1.6"/></svg>',
+  arrow:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+};
+var TOOLS = [
+  {id:"compress", color:"#0a7c5c", badge:"badgePopular", kw:"ضغط صورة تصغير حجم واتساب دفعات compress image batch target size whatsapp"},
+  {id:"passport", color:"#0369a1", badge:"badgeNew", kw:"صورة جواز هوية شخصية رسمية passport photo id visa"},
+  {id:"pdf", color:"#c2410c", badge:"badgeNew", kw:"pdf صور تحويل ملف صفحات jpg to pdf pdf to images"},
+  {id:"convert", color:"#2f6fed", badge:"", kw:"تحويل صورة jpg png webp دفعات convert image format batch"},
+  {id:"qr", color:"#7c3aed", badge:"", kw:"qr رمز باركود واي فاي واتساب شعار code generator wifi whatsapp logo"},
+  {id:"hijri", color:"#b7791f", badge:"", kw:"هجري ميلادي تحويل تاريخ رمضان عيد تقويم hijri gregorian ramadan eid"},
+  {id:"zakat", color:"#0e7490", badge:"", kw:"زكاة حاسبة نصاب ذهب عيار مال zakat calculator nisab gold karat"},
+  {id:"age", color:"#db2777", badge:"", kw:"عمر حاسبة تاريخ ميلاد كم عمري age calculator birthday"},
+  {id:"currency", color:"#15803d", badge:"badgeNew", kw:"عملات تحويل سعر صرف دولار يورو ليرة ريال درهم currency converter exchange rate usd eur try"},
+  {id:"percentage", color:"#9333ea", badge:"", kw:"نسبة مئوية خصم حاسبة سعر بعد الخصم percentage discount calculator"},
+  {id:"units", color:"#0284c7", badge:"", kw:"وحدات تحويل طول وزن حرارة متر قدم كيلو unit converter length weight temperature"},
+  {id:"words", color:"#db2777", badge:"", kw:"عداد كلمات حروف نص word counter character count"},
+  {id:"password", color:"#475569", badge:"", kw:"كلمة مرور قوية مولد password generator strong random"},
+  {id:"whatsapp", color:"#16a34a", badge:"", kw:"واتساب رابط مباشر رسالة whatsapp link generator wa.me"},
+  {id:"unlock", color:"#dc2626", badge:"badgeNew", kw:"pdf كلمة سر فك حماية إزالة unlock remove password protected"}
+];
+var T = {
+ar:{
+  brand:"أدوات مجانية", brandSub:"سريعة · بدون تسجيل · خصوصية كاملة",
+  hero1:"كل أدواتك اليومية،", hero2:"في مكان واحد",
+  heroLead:"اضغط دفعات صور لحجم تختاره، اصنع صورة جواز، حوّل PDF، أنشئ QR بشعارك، واحسب الزكاة والعمر والتواريخ — مجانًا وبدون أن تغادر ملفاتك جهازك.",
+  searchPh:"ابحث عن أداة… مثال: ضغط صورة، PDF، زكاة",
+  trust1:"بدون تسجيل", trust2:"ملفاتك لا تغادر جهازك", trust3:"نتائج فورية",
+  allTools:"جميع الأدوات", allToolsSub:"اختر أداة وابدأ فورًا — بدون حساب وبدون انتظار",
+  noResults:"لا توجد أداة مطابقة لبحثك. جرّب كلمة أخرى.",
+  why1t:"خصوصية حقيقية", why1p:"صورك وملفاتك تُعالج داخل متصفحك فقط، ولا تُرفع إلى أي خادم.",
+  why2t:"دفعات كاملة دفعة واحدة", why2p:"اضغط أو حوّل عشرات الصور معًا، وحدّد الحجم الذي تريده بالكيلوبايت.",
+  why3t:"مجاني بالكامل", why3p:"كل الأدوات مجانية بدون حدود يومية وبدون علامات مائية.",
+  back:"كل الأدوات", openTool:"افتح الأداة", badgePopular:"ابدأ من هنا", badgeNew:"جديد",
+  chooseImage:"اختر صورة", chooseImages:"اختر صورك (واحدة أو عدة معًا)",
+  dropHere:"اسحب صورتك هنا أو اضغط للاختيار", dropHereMany:"اسحب صورك هنا أو اضغط للاختيار",
+  dropFormatsMany:"حتى 30 صورة دفعة واحدة — تبقى على جهازك",
+  quality:"الجودة", qualityHint:"جودة أقل = حجم أصغر. 75% مناسبة لمعظم الصور والواتساب.",
+  maxWidth:"أقصى عرض للصورة", originalSize:"الحجم الأصلي", outputFormat:"صيغة الإخراج",
+  autoFormat:"تلقائي (الأفضل للحجم)", compressNow:"اضغط الصور الآن",
+  presets:"إعدادات جاهزة", presetWhatsapp:"واتساب", presetEmail:"بريد إلكتروني",
+  presetWebsite:"موقع ويب", presetForm:"رفع لاستمارة (أقل من 200KB)",
+  compressMode:"طريقة الضغط", modeQuality:"حسب الجودة", modeTarget:"حجم مستهدف KB",
+  targetSize:"الحجم المستهدف لكل صورة (KB)",
+  targetHint:"نبحث تلقائيًا عن أفضل جودة تبقي الصورة تحت هذا الحجم.",
+  doneCompress:"تم الضغط بنجاح ✓", before:"قبل", after:"بعد",
+  totalBefore:"المجموع قبل", totalAfter:"المجموع بعد", saved:"وفّرت",
+  compareHint:"حرّك المنزلق لمقارنة أول صورة قبل الضغط وبعده.",
+  download:"تنزيل",
+  convertTo:"حوّل إلى", convertHint:"PNG للشفافية والشعارات، JPG للصور، WebP لحجم أصغر على المواقع.",
+  resizeTo:"تغيير العرض إلى", bgColor:"خلفية الشفافية (لـJPG)",
+  convertNow:"حوّل الصور الآن", doneConvert:"تم التحويل بنجاح ✓",
+  passHint:"صورة وجه واضحة بإضاءة جيدة وخلفية فاتحة",
+  passDrag:"اسحب الصورة بإصبعك لضبط موضع الوجه داخل الإطار.",
+  passSize:"مقاس الصورة الرسمي", zoom:"التقريب", brightness:"الإضاءة", contrast:"التباين",
+  rotate:"تدوير", reset:"إعادة ضبط",
+  passDownload:"تنزيل الصورة الرسمية JPG", passSheet:"تنزيل ورقة طباعة 10×15 فيها نسخ متعددة",
+  passNote:"المقاس 35×45 مم هو الشائع لجوازات وهويات أوروبا. تأكد من متطلبات الجهة التي ستقدّم لها، فالخلفية والملامح لها شروط خاصة.",
+  passSizeLabel:"{w}×{h} مم — {name}",
+  img2pdf:"صور ← PDF", pdf2img:"PDF ← صور",
+  pdfOrderHint:"كل صورة تصبح صفحة، بنفس ترتيب اختيارك",
+  pageSize:"مقاس الصفحة", fitImage:"حسب مقاس الصورة", margin:"الهامش", noMargin:"بدون هامش",
+  pdfName:"اسم ملف PDF", makePdf:"أنشئ ملف PDF", donePdf:"تم إنشاء PDF بنجاح ✓",
+  pages:"عدد الصفحات", fileSize:"حجم الملف", downloadPdf:"تنزيل ملف PDF",
+  choosePdf:"اختر ملف PDF", dropPdf:"اسحب ملف PDF هنا أو اضغط للاختيار",
+  pdfStay:"يبقى على جهازك — لا يُرفع لأي مكان",
+  imgFormat:"صيغة الصور", imgQuality:"دقة الصور",
+  scaleNormal:"عادية", scaleHigh:"عالية", scalePrint:"للطباعة",
+  convertPages:"حوّل الصفحات إلى صور", donePages:"تم تحويل الصفحات ✓",
+  pageN:"صفحة {n}", processing:"جارٍ المعالجة…",
+  qrType:"نوع رمز QR", qrLink:"رابط / نص", qrText:"الرابط أو النص",
+  qrPh:"مثال: https://example.com أو أي نص",
+  qrSize:"حجم الصورة", qrColors:"الألوان",
+  qrWhats:"واتساب", qrWifi:"واي فاي", qrVcard:"بطاقة تواصل", qrMail:"بريد", qrSms:"رسالة SMS",
+  phoneIntl:"رقم الهاتف مع رمز الدولة", phone:"الهاتف",
+  qrMessage:"الرسالة", qrWaMsgPh:"مرحبًا، أريد الاستفسار عن…",
+  wifiName:"اسم الشبكة", wifiPass:"كلمة السر", wifiSec:"الحماية", wifiOpen:"مفتوحة",
+  fullName:"الاسم الكامل", org:"الشركة / العمل (اختياري)", subject:"الموضوع",
+  qrLogo:"شعار في المنتصف (اختياري)", chooseLogo:"اختر صورة الشعار", logoChosen:"تم اختيار الشعار ✓ (اضغط للتغيير)",
+  qrCaption:"نص تحت الرمز (اختياري)", qrCaptionPh:"مثال: امسح للتواصل واتساب",
+  qrEmpty:"املأ البيانات وسيظهر رمز QR هنا فورًا", qrDownload:"تنزيل رمز QR بصيغة PNG",
+  qrCopy:"نسخ الصورة", copied:"تم النسخ ✓",
+  g2h:"ميلادي ← هجري", h2g:"هجري ← ميلادي", gregDate:"التاريخ الميلادي", today:"تاريخ اليوم",
+  day:"اليوم", month:"الشهر", year:"السنة", yearH:"السنة الهجرية",
+  addDays:"أضف أو اطرح أيامًا من هذا التاريخ", afterDays:"النتيجة",
+  upcoming:"المناسبات القادمة", ramadan:"رمضان", eidFitr:"عيد الفطر", eidAdha:"عيد الأضحى",
+  daysLeft:"بعد {n} يوم", todayWord:"اليوم",
+  hijriNote:"التحويل وفق تقويم أم القرى. قد تختلف بداية الأشهر بيوم واحد حسب رؤية الهلال في بلدك.",
+  currency:"العملة", nisabBasis:"النصاب على أساس", gold85:"الذهب (85 غرامًا)", silver595:"الفضة (595 غرامًا)",
+  zCash:"النقود والمدخرات", zGoldG:"الذهب (غرام)", zKarat:"العيار", zGoldP:"سعر غرام 24",
+  zSilverG:"الفضة (غرام)", zSilverP:"سعر غرام الفضة", zTrade:"بضاعة التجارة", zDebts:"ديون تُخصم",
+  zDue:"زكاتك المستحقة (2.5%)", zTotal:"إجمالي المال الزكوي", zNisab:"قيمة النصاب",
+  zCopy:"نسخ ملخص الزكاة",
+  zNote:"أدخل سعر غرام الذهب عيار 24 اليوم في بلدك، ونحسب قيمة ذهبك حسب عياره. الزكاة تجب إذا بلغ مالك النصاب وحال عليه الحول.",
+  zBarCash:"نقود", zBarGold:"ذهب", zBarSilver:"فضة", zBarTrade:"بضاعة",
+  zProgress:"مالك {p}% من النصاب",
+  birthDate:"تاريخ الميلاد — اختر السنة مباشرة", ageAt:"احسب العمر حتى تاريخ",
+  years:"سنة", months:"شهر", days:"يوم", totalDays:"إجمالي الأيام", totalWeeks:"إجمالي الأسابيع",
+  totalHours:"إجمالي الساعات", liveSeconds:"ثواني عمرك (تُعدّ الآن)",
+  bornWeekday:"يوم الولادة", nextBirthday:"عيد ميلادك القادم", hijriAge:"عمرك بالهجري تقريبًا",
+  milestone10k:"يومك الـ10,000", milestoneBillion:"ثانيتك المليار",
+  nextMilestone:"المحطة القادمة (كل 1,000 يوم)",
+  lifeWeeks:"عمرك بالأسابيع",
+  lifeWeeksHint:"كل نقطة أسبوع. الممتلئة هي الأسابيع التي عشتها، على افتراض عمر 90 سنة — اجعل الباقي يستحق.",
+  otherTools:"أدوات أخرى قد تحتاجها",
+  footerNote:"كل الأدوات تعمل داخل متصفحك — لا تُرفع ملفاتك إلى أي مكان.",
+  errImage:"هذا الملف ليس صورة صالحة. اختر صورة JPG أو PNG أو WebP.",
+  errProcess:"حدث خطأ أثناء المعالجة. جرّب ملفًا آخر.",
+  errAge:"تاريخ الميلاد يجب أن يكون قبل تاريخ الحساب.",
+  errQrLong:"النص طويل جدًا على رمز QR واحد. قصّره وحاول مجددًا.",
+  errLib:"تعذّر تحميل مكتبة المعالجة. تحقق من اتصالك وحاول مجددًا.",
+  toastDownload:"بدأ التنزيل ✓",
+  zReached:"بلغ مالك النصاب — الزكاة واجبة إذا حال عليه الحول",
+  zNotReached:"مالك لم يبلغ النصاب بعد — لا زكاة مستحقة",
+  zNeedPrice:"أدخل سعر غرام الذهب أو الفضة لحساب النصاب",
+  inDays:"بعد {n} يوم", todayBirthday:"اليوم! عيد ميلاد سعيد 🎂",
+  hijriYearUnit:"سنة هجرية", wasOn:"كان في {d}", willBeOn:"في {d}",
+  monthsNames:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+  tool_compress_t:"ضغط الصور بالدفعات", tool_compress_d:"اضغط حتى 30 صورة معًا، أو حدّد الحجم المطلوب بالكيلوبايت ونصل إليه تلقائيًا بأفضل جودة ممكنة.",
+  tool_convert_t:"تحويل الصور JPG وPNG وWebP", tool_convert_d:"حوّل دفعات صور بين JPG وPNG وWebP مع تغيير المقاس، بدون برامج وبدون رفع ملفاتك لأي مكان.",
+  tool_passport_t:"صانع الصور الرسمية", tool_passport_d:"اصنع صورة جواز أو هوية بالمقاس الرسمي من صورة هاتفك، ونزّل ورقة طباعة فيها نسخ جاهزة للقص.",
+  tool_pdf_t:"أدوات PDF", tool_pdf_d:"حوّل صورك إلى ملف PDF واحد، أو حوّل صفحات أي PDF إلى صور عالية الدقة — كل ذلك على جهازك.",
+  tool_qr_t:"مولّد رمز QR احترافي", tool_qr_d:"روابط وواتساب وواي فاي وبطاقات تواصل، مع شعارك في المنتصف ونص تحت الرمز وجاهز للطباعة.",
+  tool_hijri_t:"تحويل هجري ميلادي", tool_hijri_d:"حوّل التواريخ بين الهجري والميلادي بتقويم أم القرى، مع عدّاد لرمضان والعيدين وحاسبة إضافة الأيام.",
+  tool_zakat_t:"حاسبة الزكاة", tool_zakat_d:"احسب زكاة مالك وذهبك حسب عياره وفضتك وبضاعتك، مع مؤشر بلوغ النصاب وتفصيل بصري.",
+  tool_age_t:"حاسبة العمر", tool_age_d:"عمرك الدقيق بالسنوات والثواني التي تُعدّ أمامك، ومحطاتك المميزة، وخريطة أسابيع حياتك.",
+  steps_compress:["اختر صورة واحدة أو دفعة كاملة معًا.","اختر إعدادًا جاهزًا أو حدّد حجمًا مستهدفًا بالكيلوبايت.","اضغط ونزّل كل صورة، وقارن قبل وبعد بالمنزلق."],
+  steps_convert:["اختر صورة أو دفعة صور للتحويل.","اختر الصيغة الجديدة والمقاس إن أردت.","حوّل ونزّل ملفاتك الجديدة فورًا."],
+  steps_passport:["اختر صورة وجه واضحة من هاتفك.","اسحبها داخل الإطار وقرّب حتى يملأ الوجه المكان الصحيح.","نزّل الصورة الرسمية أو ورقة الطباعة بالنسخ."],
+  steps_pdf:["اختر الاتجاه: صور إلى PDF أو العكس.","اختر ملفاتك واضبط مقاس الصفحة والدقة.","نزّل النتيجة — ملفاتك لم تغادر جهازك."],
+  steps_qr:["اختر نوع الرمز: واتساب، واي فاي، بطاقة تواصل…","املأ البيانات وأضف شعارك ونصًا تحت الرمز.","نزّل الرمز بصيغة PNG جاهزًا للطباعة أو المشاركة."],
+  steps_hijri:["اختر اتجاه التحويل: ميلادي أو هجري.","اختر اليوم والشهر والسنة من القوائم مباشرة.","شاهد التاريخ المقابل وعدّاد المناسبات القادمة."],
+  steps_zakat:["أدخل نقودك وذهبك مع عياره وفضتك وبضاعتك.","أدخل سعر غرام الذهب عيار 24 اليوم.","تظهر زكاتك ومؤشر النصاب والتفصيل فورًا."],
+  steps_age:["اختر يوم وشهر وسنة ميلادك من القوائم مباشرة.","يظهر عمرك الدقيق وثوانيه التي تُعدّ الآن.","اكتشف محطاتك القادمة وخريطة أسابيع حياتك."],
+  hijriMonths:["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"]
+},
+en:{
+  brand:"Free Tools", brandSub:"Fast · No sign-up · Fully private",
+  hero1:"All your everyday tools,", hero2:"in one place",
+  heroLead:"Compress batches of images to a size you choose, make a passport photo, convert PDFs, create QR codes with your logo, and calculate zakat, age and dates — free, and your files never leave your device.",
+  searchPh:"Search for a tool… e.g. compress, PDF, zakat",
+  trust1:"No sign-up", trust2:"Files never leave your device", trust3:"Instant results",
+  allTools:"All tools", allToolsSub:"Pick a tool and start instantly — no account, no waiting",
+  noResults:"No tool matches your search. Try another word.",
+  why1t:"Real privacy", why1p:"Your images and files are processed inside your browser only, never uploaded to a server.",
+  why2t:"Whole batches at once", why2p:"Compress or convert dozens of images together, and set the exact size you want in kilobytes.",
+  why3t:"Completely free", why3p:"Every tool is free with no daily limits and no watermarks.",
+  back:"All tools", openTool:"Open tool", badgePopular:"Start here", badgeNew:"New",
+  chooseImage:"Choose an image", chooseImages:"Choose your images (one or many)",
+  dropHere:"Drag your image here or tap to choose", dropHereMany:"Drag your images here or tap to choose",
+  dropFormatsMany:"Up to 30 images at once — they stay on your device",
+  quality:"Quality", qualityHint:"Lower quality = smaller file. 75% suits most photos and WhatsApp.",
+  maxWidth:"Maximum image width", originalSize:"Original size", outputFormat:"Output format",
+  autoFormat:"Automatic (best size)", compressNow:"Compress images now",
+  presets:"Presets", presetWhatsapp:"WhatsApp", presetEmail:"Email",
+  presetWebsite:"Website", presetForm:"Form upload (under 200KB)",
+  compressMode:"Compression mode", modeQuality:"By quality", modeTarget:"Target size KB",
+  targetSize:"Target size per image (KB)",
+  targetHint:"We automatically find the best quality that keeps the image under this size.",
+  doneCompress:"Compressed successfully ✓", before:"Before", after:"After",
+  totalBefore:"Total before", totalAfter:"Total after", saved:"You saved",
+  compareHint:"Move the slider to compare the first image before and after.",
+  download:"Download",
+  convertTo:"Convert to", convertHint:"PNG for transparency and logos, JPG for photos, WebP for smaller web files.",
+  resizeTo:"Resize width to", bgColor:"Transparency background (JPG)",
+  convertNow:"Convert images now", doneConvert:"Converted successfully ✓",
+  passHint:"A clear face photo with good light and a light background",
+  passDrag:"Drag the photo with your finger to position the face in the frame.",
+  passSize:"Official photo size", zoom:"Zoom", brightness:"Brightness", contrast:"Contrast",
+  rotate:"Rotate", reset:"Reset",
+  passDownload:"Download official photo JPG", passSheet:"Download 10×15 print sheet with copies",
+  passNote:"35×45 mm is the common size for European passports and IDs. Check the requirements of the authority you are applying to — background and expression have their own rules.",
+  passSizeLabel:"{w}×{h} mm — {name}",
+  img2pdf:"Images → PDF", pdf2img:"PDF → Images",
+  pdfOrderHint:"Each image becomes a page, in the order you pick them",
+  pageSize:"Page size", fitImage:"Fit image size", margin:"Margin", noMargin:"No margin",
+  pdfName:"PDF file name", makePdf:"Create PDF file", donePdf:"PDF created successfully ✓",
+  pages:"Pages", fileSize:"File size", downloadPdf:"Download PDF file",
+  choosePdf:"Choose a PDF file", dropPdf:"Drag your PDF here or tap to choose",
+  pdfStay:"Stays on your device — never uploaded anywhere",
+  imgFormat:"Image format", imgQuality:"Image resolution",
+  scaleNormal:"Normal", scaleHigh:"High", scalePrint:"Print",
+  convertPages:"Convert pages to images", donePages:"Pages converted ✓",
+  pageN:"Page {n}", processing:"Processing…",
+  qrType:"QR code type", qrLink:"Link / text", qrText:"Link or text",
+  qrPh:"e.g. https://example.com or any text",
+  qrSize:"Image size", qrColors:"Colors",
+  qrWhats:"WhatsApp", qrWifi:"Wi-Fi", qrVcard:"Contact card", qrMail:"Email", qrSms:"SMS",
+  phoneIntl:"Phone number with country code", phone:"Phone",
+  qrMessage:"Message", qrWaMsgPh:"Hello, I would like to ask about…",
+  wifiName:"Network name", wifiPass:"Password", wifiSec:"Security", wifiOpen:"Open",
+  fullName:"Full name", org:"Company / work (optional)", subject:"Subject",
+  qrLogo:"Center logo (optional)", chooseLogo:"Choose logo image", logoChosen:"Logo chosen ✓ (tap to change)",
+  qrCaption:"Text under the code (optional)", qrCaptionPh:"e.g. Scan to chat on WhatsApp",
+  qrEmpty:"Fill in the details and your QR code appears here instantly", qrDownload:"Download QR code as PNG",
+  qrCopy:"Copy image", copied:"Copied ✓",
+  g2h:"Gregorian → Hijri", h2g:"Hijri → Gregorian", gregDate:"Gregorian date", today:"Today",
+  day:"Day", month:"Month", year:"Year", yearH:"Hijri year",
+  addDays:"Add or subtract days from this date", afterDays:"Result",
+  upcoming:"Upcoming occasions", ramadan:"Ramadan", eidFitr:"Eid al-Fitr", eidAdha:"Eid al-Adha",
+  daysLeft:"in {n} days", todayWord:"Today",
+  hijriNote:"Conversion follows the Umm al-Qura calendar. Month starts may differ by one day depending on moon sighting in your country.",
+  currency:"Currency", nisabBasis:"Nisab based on", gold85:"Gold (85 grams)", silver595:"Silver (595 grams)",
+  zCash:"Cash & savings", zGoldG:"Gold (grams)", zKarat:"Karat", zGoldP:"24k price / gram",
+  zSilverG:"Silver (grams)", zSilverP:"Silver price / gram", zTrade:"Trade goods", zDebts:"Debts to deduct",
+  zDue:"Your zakat due (2.5%)", zTotal:"Total zakatable wealth", zNisab:"Nisab value",
+  zCopy:"Copy zakat summary",
+  zNote:"Enter today's 24-karat gold price per gram in your country; we value your gold by its karat. Zakat is due when wealth reaches the nisab and a lunar year passes.",
+  zBarCash:"Cash", zBarGold:"Gold", zBarSilver:"Silver", zBarTrade:"Goods",
+  zProgress:"Your wealth is {p}% of the nisab",
+  birthDate:"Date of birth — pick the year directly", ageAt:"Calculate age as of",
+  years:"years", months:"months", days:"days", totalDays:"Total days", totalWeeks:"Total weeks",
+  totalHours:"Total hours", liveSeconds:"Seconds of your life (counting now)",
+  bornWeekday:"Born on", nextBirthday:"Your next birthday", hijriAge:"Your age in Hijri years (approx.)",
+  milestone10k:"Your 10,000th day", milestoneBillion:"Your billionth second",
+  nextMilestone:"Next milestone (every 1,000 days)",
+  lifeWeeks:"Your life in weeks",
+  lifeWeeksHint:"Each dot is a week. Filled dots are the weeks you have lived, assuming a 90-year life — make the rest count.",
+  otherTools:"Other tools you may need",
+  footerNote:"Every tool runs inside your browser — your files are never uploaded anywhere.",
+  errImage:"This file is not a valid image. Choose a JPG, PNG or WebP image.",
+  errProcess:"Something went wrong while processing. Try another file.",
+  errAge:"Date of birth must be before the calculation date.",
+  errQrLong:"This text is too long for a single QR code. Shorten it and try again.",
+  errLib:"The processing library could not load. Check your connection and try again.",
+  toastDownload:"Download started ✓",
+  zReached:"Your wealth reached the nisab — zakat is due after a full lunar year",
+  zNotReached:"Your wealth is below the nisab — no zakat due",
+  zNeedPrice:"Enter the gold or silver price per gram to calculate the nisab",
+  inDays:"in {n} days", todayBirthday:"Today! Happy birthday 🎂",
+  hijriYearUnit:"Hijri years", wasOn:"was {d}", willBeOn:"on {d}",
+  monthsNames:["January","February","March","April","May","June","July","August","September","October","November","December"],
+  tool_compress_t:"Batch Image Compressor", tool_compress_d:"Compress up to 30 images at once, or set the exact size in kilobytes and we reach it automatically at the best possible quality.",
+  tool_convert_t:"Convert JPG, PNG & WebP", tool_convert_d:"Convert batches of images between JPG, PNG and WebP with resizing — no software, no uploads.",
+  tool_passport_t:"Official Photo Maker", tool_passport_d:"Make a passport or ID photo in the official size from your phone photo, plus a print sheet of ready-to-cut copies.",
+  tool_pdf_t:"PDF Tools", tool_pdf_d:"Turn your images into one PDF file, or turn any PDF's pages into high-resolution images — all on your device.",
+  tool_qr_t:"Pro QR Code Generator", tool_qr_d:"Links, WhatsApp, Wi-Fi and contact cards, with your logo in the center, a caption underneath, print-ready.",
+  tool_hijri_t:"Hijri ↔ Gregorian Converter", tool_hijri_d:"Convert dates both ways with the Umm al-Qura calendar, plus Ramadan and Eid countdowns and a day adder.",
+  tool_zakat_t:"Zakat Calculator", tool_zakat_d:"Calculate zakat on money, gold by karat, silver and trade goods, with a nisab meter and visual breakdown.",
+  tool_age_t:"Age Calculator", tool_age_d:"Your exact age with seconds counting live, your special milestones, and a map of your life in weeks.",
+  steps_compress:["Choose one image or a whole batch at once.","Pick a preset or set a target size in kilobytes.","Compress, download each image, and compare before/after with the slider."],
+  steps_convert:["Choose an image or a batch to convert.","Pick the new format and size if you want.","Convert and download your new files instantly."],
+  steps_passport:["Choose a clear face photo from your phone.","Drag it in the frame and zoom until the face sits right.","Download the official photo or the print sheet of copies."],
+  steps_pdf:["Choose the direction: images to PDF or the reverse.","Pick your files and set page size and resolution.","Download the result — your files never left your device."],
+  steps_qr:["Choose the code type: WhatsApp, Wi-Fi, contact card…","Fill in the details and add your logo and caption.","Download the PNG, ready to print or share."],
+  steps_hijri:["Choose the direction: Gregorian or Hijri.","Pick day, month and year directly from the lists.","See the matching date and the upcoming occasions countdown."],
+  steps_zakat:["Enter your cash, gold with its karat, silver and goods.","Enter today's 24-karat gold price per gram.","Your zakat, nisab meter and breakdown appear instantly."],
+  steps_age:["Pick your birth day, month and year directly from the lists.","See your exact age and its seconds counting live.","Discover your next milestones and your life-in-weeks map."],
+  hijriMonths:["Muharram","Safar","Rabi' al-awwal","Rabi' al-thani","Jumada al-awwal","Jumada al-thani","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"]
+}};
+var lang = "ar";
+function t(k){ return T[lang][k] || k; }
+function $(id){ return document.getElementById(id); }
+function fmtNum(n){ return n.toLocaleString(lang==="ar" ? "ar-u-nu-latn" : "en-US",{maximumFractionDigits:2}); }
+function fmtBytes(b){
+  if(b < 1024) return b + " B";
+  if(b < 1024*1024) return (b/1024).toFixed(1) + " KB";
+  return (b/(1024*1024)).toFixed(2) + " MB";
+}
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function showError(id, msg){ var e=$(id); e.textContent=msg; e.style.display="block"; }
+function hideError(id){ $(id).style.display="none"; }
+
+/* ---------- render: grid, chips, footer, steps ---------- */
+function toolById(id){ for(var i=0;i<TOOLS.length;i++) if(TOOLS[i].id===id) return TOOLS[i]; return null; }
+function renderGrid(){
+  var grid = $("toolGrid"); grid.innerHTML = "";
+  TOOLS.forEach(function(tool){
+    var card = document.createElement("button");
+    card.className = "card"; card.style.setProperty("--tool", tool.color);
+    card.dataset.tool = tool.id;
+    card.dataset.search = (t("tool_"+tool.id+"_t")+" "+t("tool_"+tool.id+"_d")+" "+tool.kw).toLowerCase();
+    card.innerHTML =
+      (tool.badge ? '<span class="badge">'+t(tool.badge)+'</span>' : '') +
+      '<span class="tile">'+ICONS[tool.id]+'</span>' +
+      '<h3>'+t("tool_"+tool.id+"_t")+'</h3>' +
+      '<p>'+t("tool_"+tool.id+"_d")+'</p>' +
+      '<span class="open">'+t("openTool")+' '+ICONS.arrow+'</span>';
+    card.addEventListener("click", function(){ openTool(tool.id); });
+    grid.appendChild(card);
+  });
+  filterGrid();
+}
+function filterGrid(){
+  var q = $("searchInput").value.trim().toLowerCase(), visible = 0;
+  Array.prototype.forEach.call($("toolGrid").children, function(card){
+    var show = !q || card.dataset.search.indexOf(q) !== -1;
+    card.style.display = show ? "" : "none";
+    if(show) visible++;
+  });
+  $("noResults").style.display = visible ? "none" : "block";
+}
+function renderSteps(){
+  document.querySelectorAll("[data-steps]").forEach(function(box){
+    var tool = toolById(box.dataset.steps);
+    box.style.setProperty("--tool", tool.color);
+    box.innerHTML = t("steps_"+tool.id).map(function(s,i){
+      return '<div class="step"><span class="n num">'+(i+1)+'</span><p>'+s+'</p></div>';
+    }).join("");
+  });
+}
+function renderChips(currentId){
+  var box = $("otherChips"); box.innerHTML = "";
+  TOOLS.forEach(function(tool){
+    if(tool.id === currentId) return;
+    var chip = document.createElement("button");
+    chip.className = "chip"; chip.style.setProperty("--tool", tool.color);
+    chip.innerHTML = '<span class="dot"></span>' + t("tool_"+tool.id+"_t");
+    chip.addEventListener("click", function(){ openTool(tool.id); });
+    box.appendChild(chip);
+  });
+}
+function renderFooter(){
+  var box = $("footerLinks"); box.innerHTML = "";
+  TOOLS.forEach(function(tool){
+    var b = document.createElement("button");
+    b.textContent = t("tool_"+tool.id+"_t");
+    b.addEventListener("click", function(){ openTool(tool.id); });
+    box.appendChild(b);
+  });
+}
+var currentTool = null;
+function openTool(id){
+  currentTool = id;
+  var tool = toolById(id);
+  $("homeView").style.display = "none";
+  $("toolView").style.display = "block";
+  document.querySelectorAll(".tool-panel").forEach(function(p){ p.hidden = true; });
+  $("panel-"+id).hidden = false;
+  $("toolHead").style.setProperty("--tool", tool.color);
+  var tile = $("toolHeadTile");
+  tile.style.background = tool.color;
+  tile.innerHTML = ICONS[id].replace('width="28" height="28"','width="34" height="34"');
+  $("toolHeadTitle").textContent = t("tool_"+id+"_t");
+  $("toolHeadDesc").textContent = t("tool_"+id+"_d");
+  document.title = t("tool_"+id+"_t") + " — " + t("brand");
+  renderChips(id);
+  scrollTop();
+}
+function scrollTop(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.scrollTo({top:0, behavior:"instant"});
+  requestAnimationFrame(function(){ window.scrollTo({top:0, behavior:"instant"}); });
+}
+function goHome(){
+  currentTool = null;
+  $("toolView").style.display = "none";
+  $("homeView").style.display = "";
+  document.title = lang==="ar" ? "أدوات مجانية — ضغط صور، PDF، QR، زكاة" : "Free Tools — Compress, PDF, QR, Zakat";
+  scrollTop();
+}
+$("backBtn").addEventListener("click", goHome);
+$("brandBtn").addEventListener("click", goHome);
+$("searchInput").addEventListener("input", filterGrid);
+$("themeBtn").addEventListener("click", function(){
+  var root = document.documentElement;
+  var dark = root.dataset.theme ? root.dataset.theme === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+});
+
+/* ---------- date pickers: day / month / year lists, year in one tap ---------- */
+var DP = {};
+function makeDatePicker(id, opts){
+  var box = $(id);
+  var nowY = new Date().getFullYear();
+  var minY = opts.minYear || 1920, maxY = opts.maxYear || nowY + 5;
+  box.innerHTML =
+    '<div><label data-dp-label="day"></label><select data-dp="day"></select></div>' +
+    '<div><label data-dp-label="month"></label><select data-dp="month"></select></div>' +
+    '<div><label data-dp-label="year"></label><select data-dp="year"></select></div>';
+  var sel = {
+    day: box.querySelector('[data-dp="day"]'),
+    month: box.querySelector('[data-dp="month"]'),
+    year: box.querySelector('[data-dp="year"]')
+  };
+  var yearOpts = opts.optional ? '<option value="">—</option>' : '';
+  for(var y = maxY; y >= minY; y--) yearOpts += '<option value="'+y+'">'+y+'</option>';
+  sel.year.innerHTML = yearOpts;
+  var api = {
+    sel: sel, opts: opts,
+    getDate: function(){
+      if(!sel.day.value || !sel.month.value || !sel.year.value) return null;
+      return new Date(parseInt(sel.year.value,10), parseInt(sel.month.value,10)-1,
+        parseInt(sel.day.value,10), 12, 0, 0);
+    },
+    setDate: function(d){
+      sel.year.value = String(d.getFullYear());
+      sel.month.value = String(d.getMonth()+1);
+      api.refreshDays();
+      sel.day.value = String(d.getDate());
+    },
+    refreshDays: function(){
+      var cur = sel.day.value;
+      var m = parseInt(sel.month.value,10) || 1;
+      var y = parseInt(sel.year.value,10) || nowY;
+      var maxD = new Date(y, m, 0).getDate();
+      var html = opts.optional ? '<option value="">—</option>' : '';
+      for(var d = 1; d <= maxD; d++) html += '<option value="'+d+'">'+d+'</option>';
+      sel.day.innerHTML = html;
+      if(cur && parseInt(cur,10) <= maxD) sel.day.value = cur;
+      else if(cur) sel.day.value = String(maxD);
+    },
+    refreshLabels: function(){
+      box.querySelector('[data-dp-label="day"]').textContent = t("day");
+      box.querySelector('[data-dp-label="month"]').textContent = t("month");
+      box.querySelector('[data-dp-label="year"]').textContent = t("year");
+      var curM = sel.month.value;
+      var html = opts.optional ? '<option value="">—</option>' : '';
+      t("monthsNames").forEach(function(name, i){
+        html += '<option value="'+(i+1)+'">'+(i+1)+" — "+name+'</option>';
+      });
+      sel.month.innerHTML = html;
+      if(curM) sel.month.value = curM;
+      api.refreshDays();
+    }
+  };
+  ["day","month","year"].forEach(function(k){
+    sel[k].addEventListener("change", function(){
+      if(k !== "day") api.refreshDays();
+      if(opts.onChange) opts.onChange();
+    });
+  });
+  DP[id] = api;
+  api.refreshLabels();
+  return api;
+}
+
+/* ---------- language ---------- */
+function applyLang(newLang){
+  lang = newLang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("langAr").classList.toggle("active", lang==="ar");
+  $("langEn").classList.toggle("active", lang==="en");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.dataset.i18nPh); });
+  renderGrid(); renderSteps(); renderFooter();
+  Object.keys(DP).forEach(function(id){ DP[id].refreshLabels(); });
+  renderHijriSelects(); renderPassSizes();
+  updateHijri(); updateZakat(); updateAge(); renderQR(); updateNewTools();
+  if(currentTool) openTool(currentTool); else goHome();
+}
+$("langAr").addEventListener("click", function(){ applyLang("ar"); });
+$("langEn").addEventListener("click", function(){ applyLang("en"); });
+
+/* ---------- shared image helpers ---------- */
+function loadImageFile(file){
+  return new Promise(function(resolve, reject){
+    if(!file || file.type.indexOf("image/") !== 0){ reject(new Error("not-image")); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){ resolve({file:file, img:img, url:url}); };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad-image")); };
+    img.src = url;
+  });
+}
+function makeCanvas(img, maxW, bg){
+  var w = img.naturalWidth, h = img.naturalHeight;
+  if(maxW > 0 && w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+  var canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  var ctx = canvas.getContext("2d");
+  if(bg){ ctx.fillStyle = bg; ctx.fillRect(0,0,w,h); }
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas;
+}
+function canvasBlob(canvas, format, quality){
+  return new Promise(function(resolve){ canvas.toBlob(resolve, format, quality); });
+}
+function extFor(format){ return format==="image/png" ? "png" : format==="image/webp" ? "webp" : "jpg"; }
+function baseName(name){ return name.replace(/\.[^.]+$/, "") || "image"; }
+function setupDrop(dropId, inputId, onFiles){
+  var drop = $(dropId), input = $(inputId);
+  drop.addEventListener("click", function(){ input.click(); });
+  drop.addEventListener("keydown", function(e){
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); input.click(); }
+  });
+  input.addEventListener("change", function(){
+    if(input.files.length) onFiles(Array.prototype.slice.call(input.files));
+    input.value = "";
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); });
+  });
+  drop.addEventListener("drop", function(e){
+    if(e.dataTransfer.files.length) onFiles(Array.prototype.slice.call(e.dataTransfer.files));
+  });
+}
+function renderBatch(boxId, items, onRemove){
+  var box = $(boxId); box.innerHTML = "";
+  items.forEach(function(item, i){
+    var div = document.createElement("div");
+    div.className = "thumb";
+    div.innerHTML = '<img alt=""><button class="t-remove" aria-label="remove">×</button>' +
+      '<div class="t-meta num"></div>';
+    div.querySelector("img").src = item.url;
+    div.querySelector(".t-meta").textContent =
+      item.file.name + " · " + item.img.naturalWidth + "×" + item.img.naturalHeight + " · " + fmtBytes(item.file.size);
+    div.querySelector(".t-remove").addEventListener("click", function(){ onRemove(i); });
+    box.appendChild(div);
+  });
+}
+function resultItem(imgUrl, name, info, blob, downloadName){
+  var div = document.createElement("div");
+  div.className = "result-item";
+  var url = URL.createObjectURL(blob);
+  div.innerHTML = '<img alt=""><div class="ri-info"><b></b><span class="num"></span></div>' +
+    '<a class="ri-dl" download></a>';
+  div.querySelector("img").src = imgUrl;
+  div.querySelector("b").textContent = name;
+  div.querySelector("span").textContent = info;
+  var a = div.querySelector("a");
+  a.href = url; a.download = downloadName; a.textContent = t("download");
+  a.addEventListener("click", function(){ toast(t("toastDownload")); });
+  return div;
+}
+async function addImages(state, files, boxId, btnId, errId, resultId, onChange){
+  hideError(errId);
+  var room = 30 - state.items.length;
+  var slice = files.slice(0, Math.max(0, room));
+  for(var i = 0; i < slice.length; i++){
+    try{ state.items.push(await loadImageFile(slice[i])); }
+    catch(e){ showError(errId, t("errImage")); }
+  }
+  $(resultId).style.display = "none";
+  function render(){
+    renderBatch(boxId, state.items, function(idx){
+      URL.revokeObjectURL(state.items[idx].url);
+      state.items.splice(idx, 1);
+      render();
+      $(btnId).disabled = state.items.length === 0;
+      if(onChange) onChange();
+    });
+  }
+  render();
+  $(btnId).disabled = state.items.length === 0;
+  if(onChange) onChange();
+}
+
+/* ---------- COMPRESS: batch + presets + target size ---------- */
+var compState = { items: [] };
+var compMode = "quality";
+setupDrop("compDrop", "compFile", function(files){
+  addImages(compState, files, "compBatch", "compBtn", "compError", "compResult", function(){
+    $("compCompare").style.display = "none";
+    $("compCompareHint").style.display = "none";
+  });
+});
+$("compModeSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  compMode = btn.dataset.mode;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  $("compQualityField").hidden = compMode !== "quality";
+  $("compTargetField").hidden = compMode !== "target";
+});
+function setCompMode(mode){
+  compMode = mode;
+  $("compModeSeg").querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("active", b.dataset.mode === mode);
+  });
+  $("compQualityField").hidden = mode !== "quality";
+  $("compTargetField").hidden = mode !== "target";
+}
+$("compPresets").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-preset]"); if(!btn) return;
+  var p = btn.dataset.preset;
+  if(p === "whatsapp"){ setCompMode("quality"); $("compQuality").value = 70; $("compMaxW").value = "1280"; }
+  if(p === "email"){ setCompMode("target"); $("compTarget").value = 500; $("compMaxW").value = "1600"; }
+  if(p === "website"){ setCompMode("quality"); $("compQuality").value = 80; $("compMaxW").value = "1920"; $("compFormat").value = "image/webp"; }
+  if(p === "form"){ setCompMode("target"); $("compTarget").value = 200; $("compMaxW").value = "1280"; }
+  $("compQualityVal").textContent = $("compQuality").value + "%";
+  toast(btn.textContent + " ✓");
+});
+$("compQuality").addEventListener("input", function(){
+  $("compQualityVal").textContent = this.value + "%";
+});
+async function compressToTarget(img, maxW, format, targetBytes){
+  var width = maxW > 0 ? Math.min(maxW, img.naturalWidth) : img.naturalWidth;
+  var best = null;
+  for(var round = 0; round < 8; round++){
+    var canvas = makeCanvas(img, width, format === "image/jpeg" ? "#ffffff" : null);
+    var lo = 0.05, hi = 0.95, roundBest = null;
+    for(var i = 0; i < 8; i++){
+      var mid = (lo + hi) / 2;
+      var blob = await canvasBlob(canvas, format, mid);
+      if(!blob) break;
+      if(blob.size <= targetBytes){ roundBest = blob; lo = mid; }
+      else { hi = mid; if(!best || blob.size < best.size) best = blob; }
+    }
+    if(roundBest) return roundBest;
+    if(width <= 320) break;
+    width = Math.round(width * 0.78);
+  }
+  return best;
+}
+$("compBtn").addEventListener("click", async function(){
+  if(!compState.items.length) return;
+  var btn = this; btn.disabled = true;
+  var originalLabel = btn.textContent; btn.textContent = t("processing");
+  hideError("compError");
+  try{
+    var list = $("compResultList"); list.innerHTML = "";
+    var totalBefore = 0, totalAfter = 0, first = null;
+    for(var i = 0; i < compState.items.length; i++){
+      var item = compState.items[i];
+      var format = $("compFormat").value;
+      if(format === "auto") format = item.file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
+      var maxW = parseInt($("compMaxW").value, 10);
+      var blob;
+      if(compMode === "target"){
+        var target = Math.max(10, parseInt($("compTarget").value, 10) || 200) * 1024;
+        blob = await compressToTarget(item.img, maxW, format, target);
+      }else{
+        var canvas = makeCanvas(item.img, maxW, format === "image/jpeg" ? "#ffffff" : null);
+        blob = await canvasBlob(canvas, format, parseInt($("compQuality").value, 10) / 100);
+      }
+      if(!blob) throw new Error("blob");
+      totalBefore += item.file.size; totalAfter += blob.size;
+      var pct = item.file.size > 0 ? Math.max(0, Math.round((1 - blob.size/item.file.size) * 100)) : 0;
+      var outUrl = URL.createObjectURL(blob);
+      list.appendChild(resultItem(outUrl, baseName(item.file.name) + "-compressed." + extFor(format),
+        fmtBytes(item.file.size) + " ← " + fmtBytes(blob.size) + " (−" + pct + "%)",
+        blob, baseName(item.file.name) + "-compressed." + extFor(format)));
+      if(i === 0) first = { before: item.url, after: outUrl };
+    }
+    $("compBefore").textContent = fmtBytes(totalBefore);
+    $("compAfter").textContent = fmtBytes(totalAfter);
+    var totalPct = totalBefore > 0 ? Math.max(0, Math.round((1 - totalAfter/totalBefore) * 100)) : 0;
+    $("compSaved").textContent = totalPct + "% (" + fmtBytes(Math.max(0, totalBefore-totalAfter)) + ")";
+    $("compResult").style.display = "block";
+    if(first){
+      $("compCmpBefore").src = first.before;
+      $("compCmpAfter").src = first.after;
+      updateCompare();
+      $("compCompare").style.display = "block";
+      $("compCompareHint").style.display = "block";
+    }
+  }catch(e){ showError("compError", t("errProcess")); }
+  btn.disabled = false; btn.textContent = originalLabel;
+});
+function updateCompare(){
+  var v = parseInt($("compCmpRange").value, 10);
+  $("compCmpAfter").style.clipPath = "inset(0 0 0 " + v + "%)";
+}
+$("compCmpRange").addEventListener("input", updateCompare);
+
+/* ---------- CONVERT: batch ---------- */
+var convState = { items: [] };
+var convFormat = "image/jpeg";
+setupDrop("convDrop", "convFile", function(files){
+  addImages(convState, files, "convBatch", "convBtn", "convError", "convResult");
+});
+$("convSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  convFormat = btn.dataset.fmt;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  $("convQualityField").style.display = convFormat === "image/png" ? "none" : "";
+});
+$("convQuality").addEventListener("input", function(){
+  $("convQualityVal").textContent = this.value + "%";
+});
+$("convBtn").addEventListener("click", async function(){
+  if(!convState.items.length) return;
+  var btn = this; btn.disabled = true;
+  var originalLabel = btn.textContent; btn.textContent = t("processing");
+  hideError("convError");
+  try{
+    var list = $("convResultList"); list.innerHTML = "";
+    for(var i = 0; i < convState.items.length; i++){
+      var item = convState.items[i];
+      var maxW = parseInt($("convMaxW").value, 10);
+      var bg = convFormat === "image/jpeg" ? $("convBg").value : null;
+      var canvas = makeCanvas(item.img, maxW, bg);
+      var blob = await canvasBlob(canvas, convFormat, parseInt($("convQuality").value, 10) / 100);
+      if(!blob) throw new Error("blob");
+      var outUrl = URL.createObjectURL(blob);
+      list.appendChild(resultItem(outUrl, baseName(item.file.name) + "." + extFor(convFormat),
+        canvas.width + "×" + canvas.height + " · " + fmtBytes(blob.size),
+        blob, baseName(item.file.name) + "." + extFor(convFormat)));
+    }
+    $("convResult").style.display = "block";
+  }catch(e){ showError("convError", t("errProcess")); }
+  btn.disabled = false; btn.textContent = originalLabel;
+});
+
+/* ---------- PASSPORT PHOTO ---------- */
+var PASS_SIZES = [
+  {w:35, h:45, ar:"جواز / هوية أوروبا", en:"EU passport / ID"},
+  {w:51, h:51, ar:"جواز أمريكا", en:"US passport"},
+  {w:40, h:60, ar:"هوية / إقامة", en:"ID / residence"},
+  {w:40, h:40, ar:"مربع 4×4", en:"Square 4×4"},
+  {w:30, h:40, ar:"جواز صغير", en:"Small passport"}
+];
+var passState = { img:null, zoom:1, ox:0, oy:0, rot:0 };
+function renderPassSizes(){
+  var sel = $("passSize"), cur = sel.value || "0";
+  sel.innerHTML = PASS_SIZES.map(function(s, i){
+    return '<option value="'+i+'">' + t("passSizeLabel")
+      .replace("{w}", s.w).replace("{h}", s.h)
+      .replace("{name}", lang === "ar" ? s.ar : s.en) + '</option>';
+  }).join("");
+  sel.value = cur;
+  drawPassport();
+}
+function passSize(){ return PASS_SIZES[parseInt($("passSize").value,10) || 0]; }
+function drawPassportTo(canvas, W, H){
+  var ctx = canvas.getContext("2d");
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,W,H);
+  if(!passState.img) return;
+  var img = passState.img;
+  var iw = passState.rot % 180 === 0 ? img.naturalWidth : img.naturalHeight;
+  var ih = passState.rot % 180 === 0 ? img.naturalHeight : img.naturalWidth;
+  var scale = Math.max(W/iw, H/ih) * passState.zoom;
+  var dw = iw * scale, dh = ih * scale;
+  var dx = (W - dw)/2 + passState.ox * W;
+  var dy = (H - dh)/2 + passState.oy * H;
+  ctx.save();
+  ctx.filter = "brightness(" + $("passBright").value + "%) contrast(" + $("passContrast").value + "%)";
+  ctx.translate(dx + dw/2, dy + dh/2);
+  ctx.rotate(passState.rot * Math.PI/180);
+  var rw = passState.rot % 180 === 0 ? dw : dh;
+  var rh = passState.rot % 180 === 0 ? dh : dw;
+  ctx.drawImage(img, -rw/2, -rh/2, rw, rh);
+  ctx.restore();
+}
+function drawPassport(){
+  var s = passSize();
+  var W = 350, H = Math.round(350 * s.h / s.w);
+  var canvas = $("passCanvas");
+  canvas.style.width = Math.min(350, window.innerWidth - 90) + "px";
+  drawPassportTo(canvas, W, H);
+}
+setupDrop("passDrop", "passFile", async function(files){
+  hideError("passError");
+  try{
+    var loaded = await loadImageFile(files[0]);
+    passState.img = loaded.img;
+    passState.zoom = 1; passState.ox = 0; passState.oy = 0; passState.rot = 0;
+    $("passZoom").value = 100; $("passZoomVal").textContent = "100%";
+    $("passDrop").style.display = "none";
+    $("passStage").hidden = false;
+    $("passDragHint").hidden = false;
+    $("passDownload").disabled = false;
+    $("passSheet").disabled = false;
+    drawPassport();
+  }catch(e){ showError("passError", t("errImage")); }
+});
+$("passChange").addEventListener("click", function(){ $("passFile").click(); });
+(function(){
+  var canvas = $("passCanvas"), dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener("pointerdown", function(e){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if(!dragging || !passState.img) return;
+    var rect = canvas.getBoundingClientRect();
+    passState.ox += (e.clientX - lastX) / rect.width;
+    passState.oy += (e.clientY - lastY) / rect.height;
+    passState.ox = Math.max(-0.6, Math.min(0.6, passState.ox));
+    passState.oy = Math.max(-0.6, Math.min(0.6, passState.oy));
+    lastX = e.clientX; lastY = e.clientY;
+    drawPassport();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    canvas.addEventListener(ev, function(){ dragging = false; });
+  });
+})();
+$("passSize").addEventListener("change", drawPassport);
+$("passZoom").addEventListener("input", function(){
+  passState.zoom = parseInt(this.value,10)/100;
+  $("passZoomVal").textContent = this.value + "%";
+  drawPassport();
+});
+$("passBright").addEventListener("input", function(){
+  $("passBrightVal").textContent = this.value + "%"; drawPassport();
+});
+$("passContrast").addEventListener("input", function(){
+  $("passContrastVal").textContent = this.value + "%"; drawPassport();
+});
+$("passRotL").addEventListener("click", function(){ passState.rot = (passState.rot + 270) % 360; drawPassport(); });
+$("passRotR").addEventListener("click", function(){ passState.rot = (passState.rot + 90) % 360; drawPassport(); });
+$("passReset").addEventListener("click", function(){
+  passState.zoom = 1; passState.ox = 0; passState.oy = 0; passState.rot = 0;
+  $("passZoom").value = 100; $("passZoomVal").textContent = "100%";
+  $("passBright").value = 100; $("passBrightVal").textContent = "100%";
+  $("passContrast").value = 100; $("passContrastVal").textContent = "100%";
+  drawPassport();
+});
+function downloadCanvas(canvas, name){
+  canvas.toBlob(function(blob){
+    if(!blob) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(t("toastDownload"));
+  }, "image/jpeg", 0.95);
+}
+$("passDownload").addEventListener("click", function(){
+  if(!passState.img) return;
+  var s = passSize();
+  var W = Math.round(s.w / 25.4 * 300), H = Math.round(s.h / 25.4 * 300);
+  var canvas = document.createElement("canvas");
+  drawPassportTo(canvas, W, H);
+  downloadCanvas(canvas, "passport-" + s.w + "x" + s.h + "mm.jpg");
+});
+$("passSheet").addEventListener("click", function(){
+  if(!passState.img) return;
+  var s = passSize();
+  var pw = Math.round(s.w / 25.4 * 300), ph = Math.round(s.h / 25.4 * 300);
+  var sheet = document.createElement("canvas");
+  sheet.width = 1181; sheet.height = 1772; /* 10x15 cm at 300dpi */
+  var ctx = sheet.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,sheet.width,sheet.height);
+  var single = document.createElement("canvas");
+  drawPassportTo(single, pw, ph);
+  var gap = 24, margin = 40;
+  var cols = Math.max(1, Math.floor((sheet.width - margin*2 + gap) / (pw + gap)));
+  var rows = Math.max(1, Math.floor((sheet.height - margin*2 + gap) / (ph + gap)));
+  var usedW = cols*pw + (cols-1)*gap, usedH = rows*ph + (rows-1)*gap;
+  var startX = (sheet.width - usedW)/2, startY = (sheet.height - usedH)/2;
+  for(var r = 0; r < rows; r++){
+    for(var c = 0; c < cols; c++){
+      var x = startX + c*(pw+gap), y = startY + r*(ph+gap);
+      ctx.drawImage(single, x, y);
+      ctx.strokeStyle = "#bbbbbb"; ctx.setLineDash([6,6]); ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, pw, ph);
+    }
+  }
+  downloadCanvas(sheet, "passport-sheet-10x15.jpg");
+});
+
+/* ---------- PDF ---------- */
+var pdfState = { items: [] };
+var pdf2State = { file: null };
+$("pdfSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  $("pdfImg2Pdf").hidden = btn.dataset.mode !== "img2pdf";
+  $("pdfPdf2Img").hidden = btn.dataset.mode !== "pdf2img";
+});
+setupDrop("pdfDrop", "pdfFile", function(files){
+  addImages(pdfState, files, "pdfBatch", "pdfMakeBtn", "pdfError", "pdfResult");
+});
+$("pdfMakeBtn").addEventListener("click", async function(){
+  if(!pdfState.items.length) return;
+  if(typeof window.jspdf === "undefined"){ showError("pdfError", t("errLib")); return; }
+  var btn = this; btn.disabled = true;
+  var originalLabel = btn.textContent; btn.textContent = t("processing");
+  hideError("pdfError");
+  try{
+    var jsPDF = window.jspdf.jsPDF;
+    var pageType = $("pdfPage").value;
+    var margin = parseInt($("pdfMargin").value, 10);
+    var doc = null;
+    for(var i = 0; i < pdfState.items.length; i++){
+      var item = pdfState.items[i];
+      var canvas = makeCanvas(item.img, 1800, "#ffffff");
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      var iw = canvas.width, ih = canvas.height;
+      var pw, ph;
+      if(pageType === "fit"){
+        pw = iw * 25.4 / 150; ph = ih * 25.4 / 150;
+      }else{
+        var base = pageType === "letter" ? [215.9, 279.4] : [210, 297];
+        if(iw > ih){ pw = base[1]; ph = base[0]; } else { pw = base[0]; ph = base[1]; }
+      }
+      if(!doc){
+        doc = new jsPDF({ unit:"mm", format:[pw, ph], orientation: pw > ph ? "landscape" : "portrait" });
+      }else{
+        doc.addPage([pw, ph], pw > ph ? "landscape" : "portrait");
+      }
+      var availW = pw - margin*2, availH = ph - margin*2;
+      var scale = Math.min(availW/iw, availH/ih);
+      var dw = iw*scale, dh = ih*scale;
+      doc.addImage(dataUrl, "JPEG", (pw-dw)/2, (ph-dh)/2, dw, dh);
+    }
+    var blob = doc.output("blob");
+    var name = ($("pdfName").value.trim() || "document").replace(/[\\/:*?"<>|]/g, "") + ".pdf";
+    $("pdfPages").textContent = fmtNum(pdfState.items.length);
+    $("pdfSize").textContent = fmtBytes(blob.size);
+    var dl = $("pdfDownload");
+    if(dl.dataset.url) URL.revokeObjectURL(dl.dataset.url);
+    dl.dataset.url = URL.createObjectURL(blob);
+    dl.href = dl.dataset.url; dl.download = name;
+    $("pdfResult").style.display = "block";
+  }catch(e){ showError("pdfError", t("errProcess")); }
+  btn.disabled = false; btn.textContent = originalLabel;
+});
+$("pdfDownload").addEventListener("click", function(){ toast(t("toastDownload")); });
+setupDrop("pdf2Drop", "pdf2File", function(files){
+  var file = files[0];
+  hideError("pdf2Error");
+  if(!file || (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name))){
+    showError("pdf2Error", t("errProcess")); return;
+  }
+  pdf2State.file = file;
+  $("pdf2Meta").textContent = file.name + " · " + fmtBytes(file.size);
+  $("pdf2Btn").disabled = false;
+  $("pdf2Result").style.display = "none";
+});
+$("pdf2Btn").addEventListener("click", async function(){
+  if(!pdf2State.file) return;
+  if(typeof pdfjsLib === "undefined"){ showError("pdf2Error", t("errLib")); return; }
+  var btn = this; btn.disabled = true;
+  var originalLabel = btn.textContent; btn.textContent = t("processing");
+  hideError("pdf2Error");
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var buf = await pdf2State.file.arrayBuffer();
+    var pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    var format = $("pdf2Format").value;
+    var scale = parseFloat($("pdf2Scale").value);
+    var list = $("pdf2ResultList"); list.innerHTML = "";
+    var pages = Math.min(pdf.numPages, 50);
+    for(var p = 1; p <= pages; p++){
+      var page = await pdf.getPage(p);
+      var viewport = page.getViewport({ scale: scale });
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      var blob = await canvasBlob(canvas, format, 0.92);
+      if(!blob) continue;
+      var outUrl = URL.createObjectURL(blob);
+      list.appendChild(resultItem(outUrl,
+        t("pageN").replace("{n}", p) + "." + extFor(format),
+        canvas.width + "×" + canvas.height + " · " + fmtBytes(blob.size),
+        blob, baseName(pdf2State.file.name) + "-page-" + p + "." + extFor(format)));
+    }
+    $("pdf2Result").style.display = "block";
+  }catch(e){ showError("pdf2Error", t("errProcess")); }
+  btn.disabled = false; btn.textContent = originalLabel;
+});
+
+/* ---------- QR: types + logo + caption ---------- */
+var qrType = "link";
+var qrLogoImg = null;
+var qrTimer = null;
+function qrPayload(){
+  function v(id){ return $(id).value.trim(); }
+  if(qrType === "link") return v("qrText");
+  if(qrType === "whatsapp"){
+    var phone = v("qrWaPhone").replace(/[^\d]/g, "");
+    if(!phone) return "";
+    var msg = v("qrWaMsg");
+    return "https://wa.me/" + phone + (msg ? "?text=" + encodeURIComponent(msg) : "");
+  }
+  if(qrType === "wifi"){
+    var ssid = v("qrWifiSsid");
+    if(!ssid) return "";
+    var sec = $("qrWifiSec").value;
+    function esc(s){ return s.replace(/([\\;,:"])/g, "\\$1"); }
+    return "WIFI:T:" + sec + ";S:" + esc(ssid) + ";" +
+      (sec === "nopass" ? "" : "P:" + esc(v("qrWifiPass")) + ";") + ";";
+  }
+  if(qrType === "vcard"){
+    var name = v("qrVcName");
+    if(!name && !v("qrVcPhone")) return "";
+    return "BEGIN:VCARD\nVERSION:3.0\nFN:" + name +
+      (v("qrVcPhone") ? "\nTEL:" + v("qrVcPhone") : "") +
+      (v("qrVcEmail") ? "\nEMAIL:" + v("qrVcEmail") : "") +
+      (v("qrVcOrg") ? "\nORG:" + v("qrVcOrg") : "") +
+      "\nEND:VCARD";
+  }
+  if(qrType === "email"){
+    var to = v("qrEmTo");
+    if(!to) return "";
+    var q = [];
+    if(v("qrEmSubject")) q.push("subject=" + encodeURIComponent(v("qrEmSubject")));
+    if(v("qrEmBody")) q.push("body=" + encodeURIComponent(v("qrEmBody")));
+    return "mailto:" + to + (q.length ? "?" + q.join("&") : "");
+  }
+  if(qrType === "sms"){
+    var sp = v("qrSmsPhone").replace(/[^\d+]/g, "");
+    if(!sp) return "";
+    var sm = v("qrSmsMsg");
+    return "SMSTO:" + sp + (sm ? ":" + sm : "");
+  }
+  return "";
+}
+function renderQR(){
+  var text = qrPayload();
+  var box = $("qrBox"), empty = $("qrEmpty"), err = $("qrError");
+  err.style.display = "none";
+  box.innerHTML = "";
+  $("qrLogoOverlay").style.display = "none";
+  if(!text){
+    empty.style.display = "block";
+    $("qrDownload").disabled = true; $("qrCopy").disabled = true;
+    return;
+  }
+  empty.style.display = "none";
+  if(typeof QRCode === "undefined"){ showError("qrError", t("errLib")); return; }
+  try{
+    new QRCode(box, {
+      text: text,
+      width: parseInt($("qrSize").value, 10),
+      height: parseInt($("qrSize").value, 10),
+      colorDark: $("qrFg").value,
+      colorLight: $("qrBg").value,
+      correctLevel: qrLogoImg ? QRCode.CorrectLevel.H : QRCode.CorrectLevel.M
+    });
+    $("qrDownload").disabled = false; $("qrCopy").disabled = false;
+    if(qrLogoImg){
+      var ov = $("qrLogoOverlay");
+      ov.src = qrLogoImg.src;
+      ov.style.display = "block";
+    }
+  }catch(e){
+    showError("qrError", t("errQrLong"));
+    $("qrDownload").disabled = true; $("qrCopy").disabled = true;
+  }
+}
+function queueQR(){ clearTimeout(qrTimer); qrTimer = setTimeout(renderQR, 220); }
+$("qrTypeSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  qrType = btn.dataset.qrtype;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  document.querySelectorAll(".qr-fields").forEach(function(f){
+    f.hidden = f.id !== "qrFields-" + qrType;
+  });
+  renderQR();
+});
+["qrText","qrWaPhone","qrWaMsg","qrWifiSsid","qrWifiPass","qrWifiSec","qrVcName","qrVcPhone",
+ "qrVcEmail","qrVcOrg","qrEmTo","qrEmSubject","qrEmBody","qrSmsPhone","qrSmsMsg",
+ "qrSize","qrFg","qrBg"].forEach(function(id){
+  $(id).addEventListener("input", queueQR);
+  $(id).addEventListener("change", queueQR);
+});
+$("qrLogoBtn").addEventListener("click", function(){ $("qrLogoFile").click(); });
+$("qrLogoFile").addEventListener("change", async function(){
+  if(!this.files.length) return;
+  try{
+    var loaded = await loadImageFile(this.files[0]);
+    qrLogoImg = loaded.img;
+    $("qrLogoBtn").textContent = t("logoChosen");
+    renderQR();
+  }catch(e){ showError("qrError", t("errImage")); }
+  this.value = "";
+});
+function buildQrCanvas(){
+  return new Promise(function(resolve){
+    var img = $("qrBox").querySelector("img");
+    var canvasEl = $("qrBox").querySelector("canvas");
+    var size = parseInt($("qrSize").value, 10);
+    var caption = $("qrCaption").value.trim();
+    var pad = Math.round(size * 0.06);
+    var capH = caption ? Math.round(size * 0.2) : 0;
+    var out = document.createElement("canvas");
+    out.width = size + pad*2;
+    out.height = size + pad*2 + capH;
+    var ctx = out.getContext("2d");
+    ctx.fillStyle = $("qrBg").value;
+    ctx.fillRect(0,0,out.width,out.height);
+    function finish(){
+      if(qrLogoImg){
+        var ls = Math.round(size * 0.22);
+        var lx = (out.width - ls)/2, ly = pad + (size - ls)/2;
+        ctx.fillStyle = "#ffffff";
+        var r = Math.round(ls * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(lx+r, ly);
+        ctx.arcTo(lx+ls, ly, lx+ls, ly+ls, r);
+        ctx.arcTo(lx+ls, ly+ls, lx, ly+ls, r);
+        ctx.arcTo(lx, ly+ls, lx, ly, r);
+        ctx.arcTo(lx, ly, lx+ls, ly, r);
+        ctx.closePath(); ctx.fill();
+        var inset = Math.round(ls * 0.08);
+        ctx.drawImage(qrLogoImg, lx+inset, ly+inset, ls-inset*2, ls-inset*2);
+      }
+      if(caption){
+        ctx.fillStyle = $("qrFg").value;
+        ctx.fillRect(0, size + pad*2, out.width, capH);
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        var fontSize = Math.round(capH * 0.42);
+        ctx.font = "700 " + fontSize + "px 'IBM Plex Sans Arabic', sans-serif";
+        while(ctx.measureText(caption).width > out.width - pad*2 && fontSize > 12){
+          fontSize -= 2;
+          ctx.font = "700 " + fontSize + "px 'IBM Plex Sans Arabic', sans-serif";
+        }
+        ctx.fillText(caption, out.width/2, size + pad*2 + capH/2);
+      }
+      resolve(out);
+    }
+    if(canvasEl){
+      ctx.drawImage(canvasEl, pad, pad, size, size);
+      finish();
+    }else if(img){
+      var tmp = new Image();
+      tmp.onload = function(){ ctx.drawImage(tmp, pad, pad, size, size); finish(); };
+      tmp.src = img.src;
+    }else resolve(out);
+  });
+}
+$("qrDownload").addEventListener("click", async function(){
+  var canvas = await buildQrCanvas();
+  canvas.toBlob(function(blob){
+    if(!blob) return;
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "qr-code.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(t("toastDownload"));
+  }, "image/png");
+});
+$("qrCopy").addEventListener("click", async function(){
+  try{
+    var canvas = await buildQrCanvas();
+    var blob = await canvasBlob(canvas, "image/png");
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    toast(t("copied"));
+  }catch(e){ showError("qrError", t("errProcess")); }
+});
+
+/* ---------- Hijri ---------- */
+function hijriParts(date){
+  var parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",
+    {day:"numeric", month:"numeric", year:"numeric"}).formatToParts(date);
+  var out = {};
+  parts.forEach(function(p){ if(p.type!=="literal") out[p.type] = parseInt(p.value, 10); });
+  return out;
+}
+function formatHijri(date){
+  var p = hijriParts(date);
+  var monthName = t("hijriMonths")[p.month-1];
+  return lang==="ar"
+    ? p.day + " " + monthName + " " + p.year + " هـ"
+    : p.day + " " + monthName + " " + p.year + " AH";
+}
+function weekdayName(date){
+  return new Intl.DateTimeFormat(lang==="ar" ? "ar-u-nu-latn" : "en-US", {weekday:"long"}).format(date);
+}
+function formatGreg(date){
+  return new Intl.DateTimeFormat(lang==="ar" ? "ar-u-nu-latn" : "en-US",
+    {day:"numeric", month:"long", year:"numeric"}).format(date);
+}
+function hijriToGreg(hd, hm, hy){
+  var jd = hd + Math.ceil(29.5*(hm-1)) + (hy-1)*354 + Math.floor((3+11*hy)/30) + 1948440 - 1;
+  var date = new Date((jd - 2440588) * 86400000);
+  date.setUTCHours(12,0,0,0);
+  for(var i=0;i<40;i++){
+    var p = hijriParts(date);
+    var diff = (hy - p.year)*354 + (hm - p.month)*30 + (hd - p.day);
+    if(diff === 0) return date;
+    date = new Date(date.getTime() + Math.sign(diff) * Math.min(Math.abs(diff), 30) * 86400000);
+  }
+  return date;
+}
+function renderHijriSelects(){
+  var curD = $("hDay").value, curM = $("hMonth").value, curY = $("hYear").value;
+  var dHtml = "";
+  for(var d = 1; d <= 30; d++) dHtml += '<option value="'+d+'">'+d+'</option>';
+  $("hDay").innerHTML = dHtml;
+  $("hMonth").innerHTML = t("hijriMonths").map(function(m,i){
+    return '<option value="'+(i+1)+'">'+(i+1)+" — "+m+'</option>';
+  }).join("");
+  var hp = hijriParts(new Date());
+  var yHtml = "";
+  for(var y = hp.year + 10; y >= 1300; y--) yHtml += '<option value="'+y+'">'+y+'</option>';
+  $("hYear").innerHTML = yHtml;
+  $("hDay").value = curD || String(hp.day);
+  $("hMonth").value = curM || String(hp.month);
+  $("hYear").value = curY || String(hp.year);
+}
+function renderHijriEvents(){
+  var today = new Date(); today.setHours(12,0,0,0);
+  var hp = hijriParts(today);
+  var events = [
+    {key:"ramadan", d:1, m:9},
+    {key:"eidFitr", d:1, m:10},
+    {key:"eidAdha", d:10, m:12}
+  ];
+  $("hijriEvents").innerHTML = events.map(function(ev){
+    var date = hijriToGreg(ev.d, ev.m, hp.year);
+    if(date < today) date = hijriToGreg(ev.d, ev.m, hp.year + 1);
+    var days = Math.round((date - today) / 86400000);
+    return '<div class="event-card"><div class="e-name">' + t(ev.key) + '</div>' +
+      '<div class="e-days num">' + (days === 0 ? t("todayWord") : fmtNum(days)) + '</div>' +
+      '<div class="e-date">' + (days === 0 ? "" : t("days") + " · ") +
+      formatGreg(date) + '<br><span class="num">' + formatHijri(date) + '</span></div></div>';
+  }).join("");
+}
+function updateHijri(){
+  var g = DP.gregPicker ? DP.gregPicker.getDate() : null;
+  if(g){
+    $("hijriResult").textContent = formatHijri(g);
+    $("hijriResultSub").textContent = weekdayName(g) + " · " + formatGreg(g);
+    var add = parseInt($("hijriAddDays").value, 10) || 0;
+    var shifted = new Date(g.getTime() + add * 86400000);
+    $("hijriAddResult").textContent = formatGreg(shifted);
+    $("hijriAddSub").textContent = weekdayName(shifted) + " · " + formatHijri(shifted);
+  }
+  var hd = parseInt($("hDay").value,10) || 1;
+  var hm = parseInt($("hMonth").value,10) || 1;
+  var hy = parseInt($("hYear").value,10) || 1448;
+  var result = hijriToGreg(hd, hm, hy);
+  $("gregResult").textContent = formatGreg(result);
+  $("gregResultSub").textContent = weekdayName(result) + " · " + formatHijri(result);
+  renderHijriEvents();
+}
+$("hijriSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  $("hijriG2H").hidden = btn.dataset.mode !== "g2h";
+  $("hijriH2G").hidden = btn.dataset.mode !== "h2g";
+  updateHijri();
+});
+["hDay","hMonth","hYear","hijriAddDays"].forEach(function(id){
+  $(id).addEventListener("input", updateHijri);
+  $(id).addEventListener("change", updateHijri);
+});
+$("todayBtn").addEventListener("click", function(){
+  DP.gregPicker.setDate(new Date());
+  updateHijri();
+});
+
+/* ---------- Zakat ---------- */
+function numVal(id){ var v = parseFloat($(id).value); return isNaN(v) || v < 0 ? 0 : v; }
+var zakatSummary = "";
+function updateZakat(){
+  var cur = $("zCurrency").value;
+  var karat = parseInt($("zKarat").value, 10) || 24;
+  var goldVal = numVal("zGoldG") * (karat/24) * numVal("zGoldP");
+  var silverVal = numVal("zSilverG") * numVal("zSilverP");
+  var cash = numVal("zCash"), trade = numVal("zTrade");
+  var total = cash + goldVal + silverVal + trade - numVal("zDebts");
+  if(total < 0) total = 0;
+  var basis = $("zBasis").value;
+  var nisab = basis === "gold" ? 85 * numVal("zGoldP") : 595 * numVal("zSilverP");
+  function money(n){ return fmtNum(Math.round(n*100)/100) + " " + cur; }
+  $("zTotalVal").textContent = money(total);
+  var parts = [
+    {label:t("zBarCash"), value:cash},
+    {label:t("zBarGold"), value:goldVal},
+    {label:t("zBarSilver"), value:silverVal},
+    {label:t("zBarTrade"), value:trade}
+  ];
+  var maxPart = Math.max.apply(null, parts.map(function(p){ return p.value; }).concat([1]));
+  $("zBars").innerHTML = parts.map(function(p){
+    return '<div class="bar-row"><span>' + p.label + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" style="display:block;width:' +
+      Math.round(p.value/maxPart*100) + '%"></span></span>' +
+      '<b class="num">' + money(p.value) + '</b></div>';
+  }).join("");
+  var due = 0;
+  if(nisab <= 0){
+    $("zNisabVal").textContent = "—";
+    due = total * 0.025;
+    $("zDueVal").textContent = money(due);
+    $("zStatus").textContent = t("zNeedPrice");
+    $("zProgress").style.width = "0%";
+    $("zProgressLabel").textContent = "";
+  }else{
+    $("zNisabVal").textContent = money(nisab);
+    var reached = total >= nisab;
+    due = reached ? total * 0.025 : 0;
+    $("zDueVal").textContent = money(due);
+    $("zStatus").textContent = reached ? t("zReached") : t("zNotReached");
+    var pct = Math.round(total / nisab * 100);
+    $("zProgress").style.width = Math.min(100, pct) + "%";
+    $("zProgressLabel").textContent = t("zProgress").replace("{p}", fmtNum(pct));
+  }
+  zakatSummary = t("tool_zakat_t") + "\n" +
+    t("zTotal") + ": " + money(total) + "\n" +
+    (nisab > 0 ? t("zNisab") + ": " + money(nisab) + "\n" : "") +
+    t("zDue") + ": " + money(due);
+}
+["zCurrency","zBasis","zCash","zGoldG","zKarat","zGoldP","zSilverG","zSilverP","zTrade","zDebts"].forEach(function(id){
+  $(id).addEventListener("input", updateZakat);
+  $(id).addEventListener("change", updateZakat);
+});
+$("zCopy").addEventListener("click", async function(){
+  try{
+    await navigator.clipboard.writeText(zakatSummary);
+    toast(t("copied"));
+  }catch(e){ toast(zakatSummary); }
+});
+
+/* ---------- Age ---------- */
+var ageBirth = null;
+function drawLifeWeeks(totalDays){
+  var canvas = $("lifeCanvas");
+  var ctx = canvas.getContext("2d");
+  var cols = 52, rows = 90;
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  var cellW = W/cols, cellH = H/rows;
+  var r = Math.min(cellW, cellH) * 0.32;
+  var livedWeeks = Math.floor(totalDays/7);
+  var styles = getComputedStyle(document.documentElement);
+  var brand = styles.getPropertyValue("--brand").trim() || "#0a7c5c";
+  var line = styles.getPropertyValue("--line").trim() || "#dde6e2";
+  for(var i = 0; i < cols*rows; i++){
+    var x = (i % cols) * cellW + cellW/2;
+    var y = Math.floor(i/cols) * cellH + cellH/2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fillStyle = i < livedWeeks ? brand : line;
+    ctx.fill();
+  }
+}
+function updateAge(){
+  var birth = DP.birthPicker ? DP.birthPicker.getDate() : null;
+  var at = DP.ageAtPicker ? DP.ageAtPicker.getDate() : null;
+  var err = $("ageError");
+  ageBirth = birth;
+  if(!birth || !at){ $("ageResults").hidden = true; err.style.display = "none"; return; }
+  if(birth > at){
+    err.textContent = t("errAge"); err.style.display = "block";
+    $("ageResults").hidden = true; return;
+  }
+  err.style.display = "none";
+  var years = at.getFullYear() - birth.getFullYear();
+  var months = at.getMonth() - birth.getMonth();
+  var days = at.getDate() - birth.getDate();
+  if(days < 0){
+    months--;
+    days += new Date(at.getFullYear(), at.getMonth(), 0).getDate();
+  }
+  if(months < 0){ years--; months += 12; }
+  var totalDays = Math.floor((at - birth) / 86400000);
+  $("ageYears").textContent = fmtNum(years);
+  $("ageMonths").textContent = fmtNum(months);
+  $("ageDays").textContent = fmtNum(days);
+  $("ageTotalDays").textContent = fmtNum(totalDays);
+  $("ageTotalWeeks").textContent = fmtNum(Math.floor(totalDays/7));
+  $("ageTotalHours").textContent = fmtNum(totalDays*24);
+  $("ageWeekday").textContent = weekdayName(birth);
+  var atDay = new Date(at.getFullYear(), at.getMonth(), at.getDate(), 12);
+  var next = new Date(at.getFullYear(), birth.getMonth(), birth.getDate(), 12);
+  if(next < atDay) next = new Date(at.getFullYear()+1, birth.getMonth(), birth.getDate(), 12);
+  var diffDays = Math.round((next - atDay) / 86400000);
+  $("ageNext").textContent = diffDays === 0
+    ? t("todayBirthday")
+    : formatGreg(next) + " (" + t("inDays").replace("{n}", fmtNum(diffDays)) + ")";
+  $("ageHijri").textContent = fmtNum(Math.round(totalDays / 354.37 * 10) / 10) + " " + t("hijriYearUnit");
+  function milestone(date, label){
+    var d = Math.round((new Date(date.getFullYear(),date.getMonth(),date.getDate(),12) - atDay)/86400000);
+    if(d === 0) return formatGreg(date) + " (" + t("todayWord") + ")";
+    if(d > 0) return formatGreg(date) + " (" + t("inDays").replace("{n}", fmtNum(d)) + ")";
+    return formatGreg(date);
+  }
+  $("age10k").textContent = milestone(new Date(birth.getTime() + 10000*86400000));
+  $("ageBillion").textContent = milestone(new Date(birth.getTime() + 1000000000*1000));
+  var nextMileDays = (Math.floor(totalDays/1000) + 1) * 1000;
+  $("ageNextMile").textContent = fmtNum(nextMileDays) + " — " +
+    milestone(new Date(birth.getTime() + nextMileDays*86400000));
+  $("ageResults").hidden = false;
+  drawLifeWeeks(totalDays);
+  tickSeconds();
+}
+function tickSeconds(){
+  if(!ageBirth || $("ageResults").hidden) return;
+  var seconds = Math.floor((Date.now() - ageBirth.getTime()) / 1000);
+  if(seconds >= 0) $("ageSeconds").textContent = fmtNum(seconds);
+}
+setInterval(tickSeconds, 1000);
+
+
+/* ---------- tools v3 translations ---------- */
+Object.assign(T.ar, {
+  tool_currency_t:"محول العملات", tool_currency_d:"حوّل بين الدولار واليورو والليرة والريال والدرهم وغيرها بأسعار محدثة يوميًا.",
+  tool_percentage_t:"حاسبة النسبة والخصم", tool_percentage_d:"قيمة النسبة المئوية، والسعر بعد الخصم والتوفير، ونسبة التغير — فورًا.",
+  tool_units_t:"محول الوحدات", tool_units_d:"طول ووزن وحرارة ومساحة وحجم وسرعة — تحويل فوري بين كل الوحدات.",
+  tool_words_t:"عداد الكلمات والحروف", tool_words_d:"كلمات وحروف وجمل وأسطر ووقت قراءة لأي نص عربي أو إنجليزي.",
+  tool_password_t:"مولد كلمات المرور", tool_password_d:"كلمة مرور قوية عشوائية تُولّد على جهازك فقط ولا تُرسل لأي مكان.",
+  tool_whatsapp_t:"رابط واتساب مباشر", tool_whatsapp_d:"رابط wa.me لرقمك مع رسالة جاهزة ورمز QR لمحلك أو عملك.",
+  tool_unlock_t:"إزالة كلمة سر PDF", tool_unlock_d:"افتح ملف PDF تعرف كلمته واحصل على نسخة بدون حماية، على جهازك.",
+  steps_currency:["أدخل المبلغ واختر العملتين.","تظهر النتيجة وسعر الصرف فورًا.","بدّل العملتين بضغطة واحدة عند الحاجة."],
+  steps_percentage:["أدخل النسبة والسعر.","شاهد السعر بعد الخصم وقيمة التوفير.","أدخل قيمتين لمعرفة نسبة التغير بينهما."],
+  steps_units:["اختر نوع الوحدة: طول، وزن، حرارة…","أدخل القيمة واختر الوحدتين.","شاهد النتيجة وقيمتها بكل الوحدات الأخرى."],
+  steps_words:["الصق أو اكتب نصك.","تظهر الكلمات والحروف والجمل فورًا.","شاهد وقت القراءة التقريبي لنصك."],
+  steps_password:["اختر الطول وأنواع الحروف.","تُولّد كلمة قوية على جهازك فورًا.","انسخها واحفظها في مكان آمن."],
+  steps_whatsapp:["اختر رمز الدولة واكتب رقمك.","أضف رسالة جاهزة إن أردت.","انسخ الرابط أو نزّل رمز QR لمحلك."],
+  steps_unlock:["اختر ملف PDF المحمي من جهازك.","أدخل كلمة السر التي تعرفها.","نزّل النسخة المفتوحة بدون كلمة سر."],
+  curAmount:"المبلغ", curFrom:"من عملة", curTo:"إلى عملة", curSwap:"⇄ تبديل العملتين",
+  curNote:"الأسعار استرشادية وتُحدّث يوميًا، وقد تختلف قليلًا عن سعر البنك أو الصرافة عند التحويل الفعلي.",
+  curRateLine:"1 {a} = {r} {b}", curUpdated:"آخر تحديث للأسعار: {d}",
+  curErr:"تعذّر جلب الأسعار الآن. تأكد من اتصالك بالإنترنت وحاول مجددًا.",
+  curLoading:"جارٍ جلب الأسعار…",
+  pctA:"النسبة %", pctB:"من الرقم / السعر", pctOld:"القيمة القديمة (للتغير)", pctNew:"القيمة الجديدة",
+  pctNote:"غيّر أي رقم وتظهر كل النتائج فورًا: قيمة النسبة، والسعر بعد الخصم، والتوفير، ونسبة التغير.",
+  pctAfterDiscount:"السعر بعد الخصم", pctSavedLine:"توفّر {s} من أصل {p}",
+  pctOfLine:"{a}% من {b} =", pctIsLine:"{a} هي كم % من {b}؟", pctChange:"نسبة التغير",
+  unitCat:"نوع الوحدة", unitValue:"القيمة", unitFrom:"من", unitTo:"إلى", unitSwap:"⇄ تبديل الوحدتين",
+  wordsLabel:"الصق أو اكتب نصك هنا", wordsPh:"اكتب أو الصق النص…",
+  wWords:"كلمة", wChars:"حرف مع المسافات", wCharsNo:"حرف بدون مسافات",
+  wSentences:"الجمل", wLines:"الأسطر", wReading:"وقت القراءة التقريبي",
+  wordsNote:"نصك يبقى في متصفحك ولا يُرسل لأي مكان. وقت القراءة على أساس 200 كلمة في الدقيقة.",
+  minUnit:"دقيقة", secUnit:"ثانية",
+  pwLength:"طول كلمة المرور", pwUpper:"حروف كبيرة A-Z", pwLower:"حروف صغيرة a-z",
+  pwNums:"أرقام 0-9", pwSyms:"رموز !@#$%",
+  pwNote:"تُولّد كلمة المرور على جهازك فقط بعشوائية آمنة، ولا تُحفظ ولا تُرسل لأي مكان.",
+  pwGen:"توليد جديدة", pwCopy:"نسخ", pwCopied:"تم نسخ كلمة المرور ✓",
+  pwWeak:"ضعيفة", pwMedium:"متوسطة", pwStrong:"قوية", pwVeryStrong:"قوية جدًا",
+  pwPickOne:"اختر نوعًا واحدًا على الأقل من الحروف",
+  waCode:"رمز الدولة", waNumber:"رقم الهاتف", waMsg:"رسالة جاهزة (اختياري)",
+  waMsgPh:"مرحبًا، أريد الاستفسار عن…",
+  waNote:"اكتب الرقم بدون صفر البداية وبدون رمز الدولة، ونبني لك الرابط. ضعه في بايو إنستغرام أو تيك توك أو على واجهة محلك.",
+  waYourLink:"رابطك المباشر", waCopy:"نسخ الرابط", waOpen:"فتح الرابط",
+  waCopied:"تم نسخ رابط واتساب ✓", waNeedNumber:"أدخل رقم هاتف صحيح أولًا",
+  unlockChoose:"اختر ملف PDF المحمي", unlockDrop:"اسحب ملف PDF هنا أو اضغط للاختيار",
+  unlockDropSub:"ملفك لا يغادر جهازك أبدًا",
+  unlockPw:"كلمة سر الملف (التي تعرفها)",
+  unlockBtn:"إزالة كلمة السر وتنزيل النسخة المفتوحة",
+  unlockDone:"تمت إزالة كلمة السر ✓",
+  unlockNote:"تعمل هذه الأداة فقط إذا كنت تعرف كلمة السر، مثل ملفات البنك أو الشغل التي تريد إرسالها بدون كلمة سر كل مرة. لا تستطيع استرجاع كلمة سر منسية. تُعاد كتابة الصفحات كصور عالية الدقة، فالنص في النسخة الجديدة غير قابل للنسخ أو البحث.",
+  unlockWrong:"كلمة السر غير صحيحة، أو الملف ليس محميًا بكلمة سر فتح. تأكد وحاول مجددًا.",
+  unlockWorking:"جارٍ فتح الملف وإزالة الحماية…",
+  copied:"تم النسخ ✓"
+});
+Object.assign(T.en, {
+  tool_currency_t:"Currency Converter", tool_currency_d:"Convert USD, EUR, TRY, SAR, AED and more with daily updated rates.",
+  tool_percentage_t:"Percentage & Discount", tool_percentage_d:"Percentage values, price after discount, savings and percent change — instantly.",
+  tool_units_t:"Unit Converter", tool_units_d:"Length, weight, temperature, area, volume and speed — instant conversion.",
+  tool_words_t:"Word Counter", tool_words_d:"Words, characters, sentences, lines and reading time for any text.",
+  tool_password_t:"Password Generator", tool_password_d:"A strong random password generated only on your device, never sent anywhere.",
+  tool_whatsapp_t:"WhatsApp Link", tool_whatsapp_d:"A wa.me link for your number with a ready message and QR code.",
+  tool_unlock_t:"Remove PDF Password", tool_unlock_d:"Unlock a PDF whose password you know and download an open copy, on your device.",
+  steps_currency:["Enter the amount and pick both currencies.","The result and exchange rate appear instantly.","Swap the currencies with one tap when needed."],
+  steps_percentage:["Enter the percentage and the price.","See the price after discount and your savings.","Enter two values to see the percent change."],
+  steps_units:["Pick the unit type: length, weight, temperature…","Enter the value and choose both units.","See the result and its value in every other unit."],
+  steps_words:["Paste or type your text.","Words, characters and sentences appear instantly.","See the approximate reading time of your text."],
+  steps_password:["Choose the length and character types.","A strong password is generated on your device.","Copy it and store it somewhere safe."],
+  steps_whatsapp:["Pick the country code and enter your number.","Add a ready message if you like.","Copy the link or use the QR code for your shop."],
+  steps_unlock:["Choose the protected PDF from your device.","Enter the password you know.","Download the unlocked copy with no password."],
+  curAmount:"Amount", curFrom:"From currency", curTo:"To currency", curSwap:"⇄ Swap currencies",
+  curNote:"Rates are indicative and updated daily; they may differ slightly from your bank or exchange office rate.",
+  curRateLine:"1 {a} = {r} {b}", curUpdated:"Rates last updated: {d}",
+  curErr:"Could not fetch rates now. Check your internet connection and try again.",
+  curLoading:"Fetching rates…",
+  pctA:"Percentage %", pctB:"Of the number / price", pctOld:"Old value (for change)", pctNew:"New value",
+  pctNote:"Change any number and all results update instantly: percentage value, price after discount, savings, percent change.",
+  pctAfterDiscount:"Price after discount", pctSavedLine:"You save {s} of {p}",
+  pctOfLine:"{a}% of {b} =", pctIsLine:"{a} is what % of {b}?", pctChange:"Percent change",
+  unitCat:"Unit type", unitValue:"Value", unitFrom:"From", unitTo:"To", unitSwap:"⇄ Swap units",
+  wordsLabel:"Paste or type your text here", wordsPh:"Type or paste your text…",
+  wWords:"words", wChars:"characters with spaces", wCharsNo:"characters without spaces",
+  wSentences:"Sentences", wLines:"Lines", wReading:"Approximate reading time",
+  wordsNote:"Your text stays in your browser and is never sent anywhere. Reading time assumes 200 words per minute.",
+  minUnit:"min", secUnit:"sec",
+  pwLength:"Password length", pwUpper:"Uppercase A-Z", pwLower:"Lowercase a-z",
+  pwNums:"Numbers 0-9", pwSyms:"Symbols !@#$%",
+  pwNote:"The password is generated only on your device with secure randomness; it is never stored or sent anywhere.",
+  pwGen:"Generate new", pwCopy:"Copy", pwCopied:"Password copied ✓",
+  pwWeak:"Weak", pwMedium:"Medium", pwStrong:"Strong", pwVeryStrong:"Very strong",
+  pwPickOne:"Pick at least one character type",
+  waCode:"Country code", waNumber:"Phone number", waMsg:"Ready message (optional)",
+  waMsgPh:"Hello, I would like to ask about…",
+  waNote:"Enter the number without the leading zero and without the country code. Put the link in your Instagram or TikTok bio, or on your shop front.",
+  waYourLink:"Your direct link", waCopy:"Copy link", waOpen:"Open link",
+  waCopied:"WhatsApp link copied ✓", waNeedNumber:"Enter a valid phone number first",
+  unlockChoose:"Choose the protected PDF", unlockDrop:"Drag your PDF here or tap to choose",
+  unlockDropSub:"Your file never leaves your device",
+  unlockPw:"File password (the one you know)",
+  unlockBtn:"Remove password & download unlocked copy",
+  unlockDone:"Password removed ✓",
+  unlockNote:"This tool works only if you know the password — for example bank or work files you send often. It cannot recover a forgotten password. Pages are rewritten as high-resolution images, so text in the new copy cannot be selected or searched.",
+  unlockWrong:"Wrong password, or the file is not protected by an opening password. Check and try again.",
+  unlockWorking:"Opening the file and removing protection…",
+  copied:"Copied ✓"
+});
+
+
+/* ---------- tools v3 logic ---------- */
+function numVal(id){ var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+function fmtSmart(n){
+  if(n === null || !isFinite(n)) return "—";
+  var a = Math.abs(n);
+  var dec = a >= 1000 ? 2 : a >= 1 ? 4 : 6;
+  return n.toLocaleString(lang==="ar" ? "ar-u-nu-latn" : "en-US",
+    {maximumFractionDigits: dec});
+}
+function copyText(txt, msg){
+  function done(){ toast(msg || t("copied")); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+}
+
+/* currency */
+var CURRENCIES = [
+  ["USD","دولار أمريكي","US Dollar"],["EUR","يورو","Euro"],["GBP","جنيه إسترليني","British Pound"],
+  ["TRY","ليرة تركية","Turkish Lira"],["SAR","ريال سعودي","Saudi Riyal"],["AED","درهم إماراتي","UAE Dirham"],
+  ["EGP","جنيه مصري","Egyptian Pound"],["JOD","دينار أردني","Jordanian Dinar"],["KWD","دينار كويتي","Kuwaiti Dinar"],
+  ["QAR","ريال قطري","Qatari Riyal"],["CHF","فرنك سويسري","Swiss Franc"],["SEK","كرونة سويدية","Swedish Krona"],
+  ["CAD","دولار كندي","Canadian Dollar"],["AUD","دولار أسترالي","Australian Dollar"],["JPY","ين ياباني","Japanese Yen"],
+  ["CNY","يوان صيني","Chinese Yuan"],["INR","روبية هندية","Indian Rupee"],["PKR","روبية باكستانية","Pakistani Rupee"],
+  ["MAD","درهم مغربي","Moroccan Dirham"],["DZD","دينار جزائري","Algerian Dinar"],["TND","دينار تونسي","Tunisian Dinar"],
+  ["LBP","ليرة لبنانية","Lebanese Pound"],["SYP","ليرة سورية","Syrian Pound"],["IQD","دينار عراقي","Iraqi Dinar"]
+];
+var curRates = null, curDateStr = "", curFetching = false;
+function curName(code){
+  for(var i=0;i<CURRENCIES.length;i++) if(CURRENCIES[i][0]===code)
+    return code + " — " + (lang==="ar" ? CURRENCIES[i][1] : CURRENCIES[i][2]);
+  return code;
+}
+function renderCurrencySelects(){
+  ["curFrom","curTo"].forEach(function(id){
+    var sel = $(id), cur = sel.value;
+    sel.innerHTML = CURRENCIES.map(function(c){
+      return '<option value="'+c[0]+'">'+curName(c[0])+'</option>';
+    }).join("");
+    if(cur) sel.value = cur;
+  });
+  if(!$("curFrom").value) $("curFrom").value = "USD";
+  if(!$("curTo").value || $("curTo").value === $("curFrom").value) $("curTo").value = "EUR";
+}
+function updateCurrency(){
+  renderCurrencySelects();
+  var amount = numVal("curAmount"), from = $("curFrom").value, to = $("curTo").value;
+  if(!curRates){
+    $("curResult").textContent = t("curLoading");
+    if(!curFetching){
+      curFetching = true;
+      fetch("https://open.er-api.com/v6/latest/USD")
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(d && d.result === "success" && d.rates){
+            curRates = d.rates;
+            curDateStr = (d.time_last_update_utc || "").slice(0, 16);
+            hideError("curError");
+          } else showError("curError", t("curErr"));
+          curFetching = false; updateCurrency();
+        })
+        .catch(function(){
+          curFetching = false;
+          $("curResult").textContent = "—";
+          showError("curError", t("curErr"));
+        });
+    }
+    return;
+  }
+  if(amount === null || !curRates[from] || !curRates[to]){
+    $("curResult").textContent = "—"; return;
+  }
+  var rate = curRates[to] / curRates[from];
+  $("curResultSub").textContent = fmtSmart(amount) + " " + from + " =";
+  $("curResult").textContent = fmtSmart(amount * rate) + " " + to;
+  $("curRate").textContent = t("curRateLine")
+    .replace("{a}", from).replace("{r}", fmtSmart(rate)).replace("{b}", to);
+  $("curDate").textContent = curDateStr ? t("curUpdated").replace("{d}", curDateStr) : "";
+}
+["curAmount","curFrom","curTo"].forEach(function(id){
+  $(id).addEventListener("input", updateCurrency);
+  $(id).addEventListener("change", updateCurrency);
+});
+$("curSwap").addEventListener("click", function(){
+  var a = $("curFrom").value; $("curFrom").value = $("curTo").value; $("curTo").value = a;
+  updateCurrency();
+});
+
+/* percentage */
+function updatePercentage(){
+  var a = numVal("pctA"), b = numVal("pctB"),
+      oldV = numVal("pctOld"), newV = numVal("pctNew");
+  if(a !== null && b !== null){
+    var part = a / 100 * b;
+    $("pctFinal").textContent = fmtSmart(b - part);
+    $("pctSaved").textContent = t("pctSavedLine")
+      .replace("{s}", fmtSmart(part)).replace("{p}", fmtSmart(b));
+    $("pctOfLabel").textContent = t("pctOfLine")
+      .replace("{a}", fmtSmart(a)).replace("{b}", fmtSmart(b));
+    $("pctOfVal").textContent = fmtSmart(part);
+    $("pctIsLabel").textContent = t("pctIsLine")
+      .replace("{a}", fmtSmart(a)).replace("{b}", fmtSmart(b));
+    $("pctIsVal").textContent = b !== 0 ? fmtSmart(a / b * 100) + "%" : "—";
+  }
+  $("pctChangeVal").textContent =
+    (oldV !== null && newV !== null && oldV !== 0)
+      ? ((newV - oldV) >= 0 ? "+" : "") + fmtSmart((newV - oldV) / Math.abs(oldV) * 100) + "%"
+      : "—";
+}
+["pctA","pctB","pctOld","pctNew"].forEach(function(id){
+  $(id).addEventListener("input", updatePercentage);
+});
+
+/* units */
+var UNIT_CATS = {
+  length:{ar:"الطول", en:"Length", units:[
+    ["mm","ملليمتر","Millimeter",0.001],["cm","سنتيمتر","Centimeter",0.01],
+    ["m","متر","Meter",1],["km","كيلومتر","Kilometer",1000],
+    ["in","بوصة (إنش)","Inch",0.0254],["ft","قدم","Foot",0.3048],
+    ["yd","ياردة","Yard",0.9144],["mi","ميل","Mile",1609.344]]},
+  weight:{ar:"الوزن", en:"Weight", units:[
+    ["g","غرام","Gram",0.001],["kg","كيلوغرام","Kilogram",1],
+    ["t","طن","Tonne",1000],["lb","رطل","Pound",0.45359237],
+    ["oz","أونصة","Ounce",0.028349523125]]},
+  temp:{ar:"الحرارة", en:"Temperature", units:[
+    ["c","درجة مئوية °C","Celsius °C",null],["f","فهرنهايت °F","Fahrenheit °F",null],
+    ["k","كلفن K","Kelvin K",null]]},
+  area:{ar:"المساحة", en:"Area", units:[
+    ["m2","متر مربع","Square meter",1],["km2","كيلومتر مربع","Square kilometer",1e6],
+    ["ha","هكتار","Hectare",10000],["feddan","فدان","Feddan",4200.83],
+    ["acre","أكر","Acre",4046.8564224],["ft2","قدم مربع","Square foot",0.09290304]]},
+  volume:{ar:"الحجم والسعة", en:"Volume", units:[
+    ["ml","ملليلتر","Milliliter",0.001],["l","لتر","Liter",1],
+    ["m3","متر مكعب","Cubic meter",1000],["gal","غالون أمريكي","US gallon",3.785411784],
+    ["cup","كوب","Cup",0.2365882365]]},
+  speed:{ar:"السرعة", en:"Speed", units:[
+    ["kmh","كم/ساعة","km/h",1],["mph","ميل/ساعة","mph",1.609344],
+    ["ms","متر/ثانية","m/s",3.6],["kn","عقدة","Knot",1.852]]}
+};
+function unitLabel(u){ return lang==="ar" ? u[1] : u[2]; }
+function convertUnit(cat, from, to, v){
+  if(cat === "temp"){
+    var c = from==="c" ? v : from==="f" ? (v-32)*5/9 : v-273.15;
+    return to==="c" ? c : to==="f" ? c*9/5+32 : c+273.15;
+  }
+  var units = UNIT_CATS[cat].units, f = null, tt = null;
+  units.forEach(function(u){ if(u[0]===from) f=u[3]; if(u[0]===to) tt=u[3]; });
+  return v * f / tt;
+}
+function renderUnitSelects(keep){
+  var catSel = $("unitCat"), curCat = catSel.value || "length";
+  catSel.innerHTML = Object.keys(UNIT_CATS).map(function(k){
+    return '<option value="'+k+'">'+(lang==="ar" ? UNIT_CATS[k].ar : UNIT_CATS[k].en)+'</option>';
+  }).join("");
+  catSel.value = UNIT_CATS[curCat] ? curCat : "length";
+  var units = UNIT_CATS[catSel.value].units;
+  ["unitFrom","unitTo"].forEach(function(id, idx){
+    var sel = $(id), cur = keep ? sel.value : "";
+    sel.innerHTML = units.map(function(u){
+      return '<option value="'+u[0]+'">'+unitLabel(u)+'</option>';
+    }).join("");
+    var exists = units.some(function(u){ return u[0]===cur; });
+    sel.value = exists ? cur : units[Math.min(idx+1, units.length-1)][0];
+  });
+}
+function updateUnits(){
+  renderUnitSelects(true);
+  var cat = $("unitCat").value, v = numVal("unitValue"),
+      from = $("unitFrom").value, to = $("unitTo").value;
+  var units = UNIT_CATS[cat].units;
+  var fromU = units.filter(function(u){return u[0]===from;})[0];
+  var toU = units.filter(function(u){return u[0]===to;})[0];
+  if(v === null || !fromU || !toU){ $("unitResult").textContent = "—"; return; }
+  $("unitResultSub").textContent = fmtSmart(v) + " " + unitLabel(fromU) + " =";
+  $("unitResult").textContent = fmtSmart(convertUnit(cat, from, to, v)) + " " + unitLabel(toU);
+  $("unitAll").innerHTML = units.filter(function(u){ return u[0]!==from; }).map(function(u){
+    return '<div class="r-line"><span>'+unitLabel(u)+'</span><b class="num">'+
+      fmtSmart(convertUnit(cat, from, u[0], v))+'</b></div>';
+  }).join("");
+}
+$("unitCat").addEventListener("change", function(){ renderUnitSelects(false); updateUnits(); });
+["unitValue","unitFrom","unitTo"].forEach(function(id){
+  $(id).addEventListener("input", updateUnits);
+  $(id).addEventListener("change", updateUnits);
+});
+$("unitSwap").addEventListener("click", function(){
+  var a = $("unitFrom").value; $("unitFrom").value = $("unitTo").value; $("unitTo").value = a;
+  updateUnits();
+});
+
+/* word counter */
+function countWords(text){
+  var trimmed = text.trim();
+  var words = trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0;
+  var sentences = (text.match(/[.!؟?…]+(?=\s|$)/g) || []).length;
+  if(words > 0 && sentences === 0) sentences = 1;
+  return {
+    words: words,
+    chars: text.length,
+    charsNo: text.replace(/\s/g, "").length,
+    sentences: sentences,
+    lines: text ? text.split(/\n/).filter(function(l){ return l.trim(); }).length : 0
+  };
+}
+function updateWords(){
+  var s = countWords($("wordsText").value);
+  $("wWords").textContent = fmtSmart(s.words);
+  $("wChars").textContent = fmtSmart(s.chars);
+  $("wCharsNo").textContent = fmtSmart(s.charsNo);
+  $("wSentences").textContent = fmtSmart(s.sentences);
+  $("wLines").textContent = fmtSmart(s.lines);
+  var mins = s.words / 200;
+  $("wReading").textContent = mins < 1
+    ? Math.max(0, Math.round(mins * 60)) + " " + t("secUnit")
+    : fmtSmart(Math.round(mins * 10) / 10) + " " + t("minUnit");
+}
+$("wordsText").addEventListener("input", updateWords);
+
+/* password */
+function genPassword(len, sets){
+  var pool = sets.join("");
+  var out = [];
+  var buf = new Uint32Array(len);
+  crypto.getRandomValues(buf);
+  for(var i=0;i<len;i++) out.push(pool[buf[i] % pool.length]);
+  /* guarantee one char from each chosen set */
+  sets.forEach(function(set, i){
+    if(i < len){
+      var b = new Uint32Array(1); crypto.getRandomValues(b);
+      out[i] = set[b[0] % set.length];
+    }
+  });
+  /* shuffle securely */
+  for(var j=out.length-1;j>0;j--){
+    var b2 = new Uint32Array(1); crypto.getRandomValues(b2);
+    var k = b2[0] % (j+1), tmp = out[j]; out[j] = out[k]; out[k] = tmp;
+  }
+  return out.join("");
+}
+function updatePassword(){
+  var len = parseInt($("pwLen").value, 10);
+  $("pwLenVal").textContent = len;
+  var sets = [];
+  if($("pwUpper").checked) sets.push("ABCDEFGHJKLMNPQRSTUVWXYZ");
+  if($("pwLower").checked) sets.push("abcdefghijkmnpqrstuvwxyz");
+  if($("pwNums").checked) sets.push("23456789");
+  if($("pwSyms").checked) sets.push("!@#$%^&*()-_=+");
+  if(!sets.length){ $("pwOut").textContent = t("pwPickOne"); return; }
+  var pw = genPassword(len, sets);
+  $("pwOut").textContent = pw;
+  var poolSize = sets.join("").length;
+  var bits = Math.round(len * Math.log2(poolSize));
+  var pct = Math.min(100, bits / 128 * 100);
+  $("pwMeter").style.width = pct + "%";
+  $("pwMeter").style.background = bits < 45 ? "#dc2626" : bits < 70 ? "#d97706" : "#15803d";
+  $("pwStrength").textContent =
+    (bits < 45 ? t("pwWeak") : bits < 70 ? t("pwMedium") : bits < 100 ? t("pwStrong") : t("pwVeryStrong"))
+    + " · " + bits + " bits";
+}
+["pwLen","pwUpper","pwLower","pwNums","pwSyms"].forEach(function(id){
+  $(id).addEventListener("input", updatePassword);
+  $(id).addEventListener("change", updatePassword);
+});
+$("pwGen").addEventListener("click", updatePassword);
+$("pwCopy").addEventListener("click", function(){ copyText($("pwOut").textContent, t("pwCopied")); });
+
+/* whatsapp link */
+var WA_CODES = [
+  ["43","النمسا","Austria"],["49","ألمانيا","Germany"],["41","سويسرا","Switzerland"],
+  ["90","تركيا","Türkiye"],["963","سوريا","Syria"],["961","لبنان","Lebanon"],
+  ["962","الأردن","Jordan"],["964","العراق","Iraq"],["20","مصر","Egypt"],
+  ["966","السعودية","Saudi Arabia"],["971","الإمارات","UAE"],["965","الكويت","Kuwait"],
+  ["974","قطر","Qatar"],["212","المغرب","Morocco"],["213","الجزائر","Algeria"],
+  ["216","تونس","Tunisia"],["970","فلسطين","Palestine"],["44","بريطانيا","United Kingdom"],
+  ["1","أمريكا / كندا","USA / Canada"],["46","السويد","Sweden"],["31","هولندا","Netherlands"],
+  ["33","فرنسا","France"],["39","إيطاليا","Italy"],["34","إسبانيا","Spain"]
+];
+function renderWaCodes(){
+  var sel = $("waCode"), cur = sel.value || "43";
+  sel.innerHTML = WA_CODES.map(function(c){
+    return '<option value="'+c[0]+'">+'+c[0]+' '+(lang==="ar" ? c[1] : c[2])+'</option>';
+  }).join("");
+  sel.value = cur;
+}
+function waLink(){
+  var digits = $("waNumber").value.replace(/\D/g, "").replace(/^0+/, "");
+  if(digits.length < 6) return "";
+  var msg = $("waMsg").value.trim();
+  return "https://wa.me/" + $("waCode").value + digits +
+    (msg ? "?text=" + encodeURIComponent(msg) : "");
+}
+function updateWhatsapp(){
+  renderWaCodes();
+  var link = waLink();
+  $("waLink").textContent = link || "—";
+  var box = $("waQr"); box.innerHTML = "";
+  if(link && typeof QRCode !== "undefined"){
+    new QRCode(box, { text: link, width: 180, height: 180,
+      colorDark: "#0d1f1a", colorLight: "#ffffff" });
+  }
+}
+["waCode","waNumber","waMsg"].forEach(function(id){
+  $(id).addEventListener("input", updateWhatsapp);
+  $(id).addEventListener("change", updateWhatsapp);
+});
+$("waCopy").addEventListener("click", function(){
+  var link = waLink();
+  if(!link){ toast(t("waNeedNumber")); return; }
+  copyText(link, t("waCopied"));
+});
+$("waOpen").addEventListener("click", function(){
+  var link = waLink();
+  if(!link){ toast(t("waNeedNumber")); return; }
+  window.open(link, "_blank");
+});
+
+/* unlock pdf: open with known password via pdf.js, rewrite pages as images */
+var unlockState = { file: null };
+function setUnlockFile(file){
+  if(!file) return;
+  unlockState.file = file;
+  $("unlockBtn").disabled = false;
+  hideError("unlockError");
+  $("unlockResult").style.display = "none";
+}
+$("unlockDrop").addEventListener("click", function(){ $("unlockFile").click(); });
+$("unlockDrop").addEventListener("keydown", function(e){
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("unlockFile").click(); }
+});
+$("unlockFile").addEventListener("change", function(){ setUnlockFile(this.files[0]); });
+["dragover","dragleave","drop"].forEach(function(ev){
+  $("unlockDrop").addEventListener(ev, function(e){
+    e.preventDefault();
+    $("unlockDrop").classList.toggle("drag", ev === "dragover");
+    if(ev === "drop" && e.dataTransfer.files.length) setUnlockFile(e.dataTransfer.files[0]);
+  });
+});
+$("unlockBtn").addEventListener("click", async function(){
+  if(!unlockState.file) return;
+  if(typeof pdfjsLib === "undefined" || typeof window.jspdf === "undefined"){
+    showError("unlockError", t("errLib")); return;
+  }
+  var btn = this; btn.disabled = true;
+  var originalLabel = btn.textContent; btn.textContent = t("unlockWorking");
+  hideError("unlockError");
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var buf = await unlockState.file.arrayBuffer();
+    var pdf = await pdfjsLib.getDocument(
+      { data: buf, password: $("unlockPw").value }).promise;
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = null;
+    var pages = Math.min(pdf.numPages, 100);
+    for(var p = 1; p <= pages; p++){
+      var page = await pdf.getPage(p);
+      var base = page.getViewport({ scale: 1 });
+      var viewport = page.getViewport({ scale: 2 });
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      var img = canvas.toDataURL("image/jpeg", 0.92);
+      var wPt = base.width, hPt = base.height;
+      if(!doc){
+        doc = new jsPDF({ unit: "pt", format: [wPt, hPt],
+          orientation: wPt > hPt ? "landscape" : "portrait" });
+      } else {
+        doc.addPage([wPt, hPt], wPt > hPt ? "landscape" : "portrait");
+      }
+      doc.addImage(img, "JPEG", 0, 0, wPt, hPt);
+    }
+    var blob = doc.output("blob");
+    var outUrl = URL.createObjectURL(blob);
+    var name = baseName(unlockState.file.name) + "-unlocked.pdf";
+    var list = $("unlockResultList"); list.innerHTML = "";
+    list.appendChild(resultItem(outUrl, name,
+      pages + " " + t("pages") + " · " + fmtBytes(blob.size), blob, name));
+    $("unlockResult").style.display = "block";
+  }catch(e){
+    var msg = (e && (e.name === "PasswordException" ||
+      /password/i.test(String(e.message || "")))) ? t("unlockWrong") : t("errProcess");
+    showError("unlockError", msg);
+  }
+  btn.disabled = false; btn.textContent = originalLabel;
+});
+
+function updateNewTools(){
+  updateCurrency(); updatePercentage(); updateUnits();
+  updateWords(); updateWhatsapp();
+}
+
+/* ---------- init ---------- */
+(function init(){
+  makeDatePicker("birthPicker", { optional:true, minYear:1920, maxYear:new Date().getFullYear(), onChange:updateAge });
+  makeDatePicker("ageAtPicker", { minYear:1920, maxYear:new Date().getFullYear()+10, onChange:updateAge });
+  makeDatePicker("gregPicker", { minYear:1900, maxYear:new Date().getFullYear()+20, onChange:updateHijri });
+  DP.ageAtPicker.setDate(new Date());
+  DP.gregPicker.setDate(new Date());
+  applyLang("ar");
+  updatePassword();
+})();
+</script>
+<script>applyLang("en");openTool("unlock");</script>
+</body>
+</html>
