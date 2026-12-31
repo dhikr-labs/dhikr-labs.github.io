@@ -29,6 +29,13 @@ h3{margin:14px 0 4px;font-size:1.05rem;color:#0f4c46}
 .channels{list-style:none;padding:0;margin:6px 0}
 .channels li{margin:8px 0}
 .channels a{display:inline-block;text-decoration:none;font-weight:700;color:#0f4c46;border:1.5px solid #0f4c46;border-radius:999px;padding:7px 18px;background:#f7f3ea}
+.app-card{border:1.5px solid #d8e2dc;border-radius:16px;padding:14px;margin:12px 0;background:#fffdf7}
+.app-card h3{margin:0 0 10px;font-size:1.05rem;color:#0f4c46}
+.app-btns{display:flex;flex-wrap:wrap;gap:8px}
+.app-btns a,.app-btns span{display:inline-block;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px}
+.app-btns .store{background:#0f4c46;color:#fff;border:1.5px solid #0f4c46}
+.app-btns .direct{background:#fff;color:#0f4c46;border:1.5px solid #0f4c46}
+.app-btns .review{background:#fdf6e0;color:#8a6d2f;border:1.5px dashed #8a6d2f}
 .tools{text-align:center;background:#eef6f1;border-color:#bcd8cc}
 .tools p{margin:0 0 14px}
 .btn.tools-btn{background:#8a6d2f;color:#fff}
@@ -59,12 +66,11 @@ a{color:#0f6b62}
 <section>
 <h2 data-i18n="appsTitle">📱 تطبيقاتنا</h2>
 <p data-i18n="appsNote">تطبيقاتنا على Google Play متاحة في 146 بلدًا (غير متاحة في أوروبا وبريطانيا).</p>
-<ul class="channels">
-<li><a href="https://play.google.com/store/apps/details?id=com.mfapps.nooralthikr" data-i18n="appNoor">🌙 نور الذكر — قرآن وأذكار ومواقيت صلاة</a></li>
-<li><a href="https://play.google.com/store/apps/details?id=com.dhikrlabs.sortreveal" data-i18n="appSort">🧩 فرز واكشف الصورة — لعبة فرز ألوان</a></li>
-<li><a href="https://play.google.com/store/apps/details?id=com.dhikrlabs.trafficcity" data-i18n="appTraffic">🚗 ازدحام المدينة — ألغاز سيارات</a></li>
-<li><span data-i18n="appShop" style="display:inline-block;font-weight:700;color:#8a6d2f;border:1.5px dashed #8a6d2f;border-radius:999px;padding:7px 18px;background:#fdf6e0">📒 دفتر المحل: ديون ومبيعات — قيد المراجعة، قريبًا</span></li>
-</ul>
+<div class="app-card"><h3 data-i18n="appNoor">🌙 نور الذكر — قرآن وأذكار ومواقيت صلاة</h3><div class="app-btns"><a class="store" href="https://play.google.com/store/apps/details?id=com.mfapps.nooralthikr" data-i18n="storeBtn">▶ Google Play</a><a class="direct" href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/latest/download/NoorAlThikr.apk" data-i18n="directBtn">⬇ تحميل مباشر (APK)</a></div></div>
+<div class="app-card"><h3 data-i18n="appSort">🧩 فرز واكشف الصورة — لعبة فرز ألوان</h3><div class="app-btns"><a class="store" href="https://play.google.com/store/apps/details?id=com.dhikrlabs.sortreveal" data-i18n="storeBtn">▶ Google Play</a><a class="direct" href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/SortReveal.apk" data-i18n="directBtn">⬇ تحميل مباشر (APK)</a></div></div>
+<div class="app-card"><h3 data-i18n="appTraffic">🚗 ازدحام المدينة — ألغاز سيارات</h3><div class="app-btns"><a class="store" href="https://play.google.com/store/apps/details?id=com.dhikrlabs.trafficcity" data-i18n="storeBtn">▶ Google Play</a><a class="direct" href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/TrafficCity.apk" data-i18n="directBtn">⬇ تحميل مباشر (APK)</a></div></div>
+<div class="app-card"><h3 data-i18n="appShop">📒 دفتر المحل: ديون ومبيعات — قيد المراجعة، قريبًا</h3><div class="app-btns"><span class="review" data-i18n="reviewBtn">▶ Google Play — قيد المراجعة</span><a class="direct" href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/ShopLedger.apk" data-i18n="directBtn">⬇ تحميل مباشر (APK)</a></div></div>
+<p data-i18n="directNote">التحميل المباشر: تثبيت يدوي، والتحديثات يدوية من هذه الصفحة.</p>
 </section>
 
 <section>
@@ -161,7 +167,7 @@ ar: {
   appNoor:"🌙 نور الذكر — قرآن وأذكار ومواقيت صلاة",
   appSort:"🧩 فرز واكشف الصورة — لعبة فرز ألوان",
   appTraffic:"🚗 ازدحام المدينة — ألغاز سيارات",
-  appShop:"📒 دفتر المحل: ديون ومبيعات — قيد المراجعة، قريبًا",
+  appShop:"📒 دفتر المحل: ديون ومبيعات — قيد المراجعة، قريبًا",storeBtn:"▶ Google Play",directBtn:"⬇ تحميل مباشر (APK)",reviewBtn:"▶ Google Play — قيد المراجعة",directNote:"التحميل المباشر: تثبيت يدوي، والتحديثات يدوية من هذه الصفحة.",
   channelsTitle:"قنواتي",
   stepsTitle:"خطوات إلى الجنة — Steps to Heaven",
   privacy:"سياسة الخصوصية"
@@ -195,7 +201,7 @@ en: {
   appNoor:"🌙 Noor AlThikr — Quran, adhkar and prayer times",
   appSort:"🧩 Sort & Reveal — colour sorting game",
   appTraffic:"🚗 Traffic City — car puzzle game",
-  appShop:"📒 Shop Ledger: Debts & Sales — in review, coming soon",
+  appShop:"📒 Shop Ledger: Debts & Sales — in review, coming soon",storeBtn:"▶ Google Play",directBtn:"⬇ Direct download (APK)",reviewBtn:"▶ Google Play — in review",directNote:"Direct download: manual install, and updates are manual from this page.",
   channelsTitle:"My channels",
   stepsTitle:"Steps to Heaven — خطوات إلى الجنة",
   privacy:"Privacy Policy"
@@ -229,7 +235,7 @@ de: {
   appNoor:"🌙 Noor AlThikr — Koran, Adhkar und Gebetszeiten",
   appSort:"🧩 Sort & Reveal — Farbsortierspiel",
   appTraffic:"🚗 Traffic City — Auto-Puzzlespiel",
-  appShop:"📒 Shop Ledger: Schulden & Verkäufe — in Prüfung, demnächst",
+  appShop:"📒 Shop Ledger: Schulden & Verkäufe — in Prüfung, demnächst",storeBtn:"▶ Google Play",directBtn:"⬇ Direkter Download (APK)",reviewBtn:"▶ Google Play — in Prüfung",directNote:"Direkter Download: manuelle Installation, Updates manuell von dieser Seite.",
   channelsTitle:"Meine Kanäle",
   stepsTitle:"Steps to Heaven — خطوات إلى الجنة",
   privacy:"Datenschutzerklärung"
