@@ -236,6 +236,18 @@ input[type="color"]{width:56px;height:48px;border:1.5px solid var(--line);border
 #passCanvas:active{cursor:grabbing}
 .life-canvas{display:block;width:min(520px,100%);height:auto;margin:14px auto 0;
   background:var(--surface-2);border-radius:14px;padding:10px}
+.our-apps{margin:48px 0 0}
+.our-apps h2{margin:0 0 8px;font-size:1.35rem}
+.our-apps .apps-note{color:var(--muted);margin:0 0 18px}
+.apps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.app-card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.app-card strong{font-size:1.02rem}
+.app-card .app-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.app-card .app-links a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:.88rem}
+.app-card .app-links a:hover{border-color:var(--brand);color:var(--brand)}
+.home-link{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;margin-bottom:18px}
+@media (max-width:900px){.apps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.apps-grid{grid-template-columns:minmax(0,1fr)}}
 footer{margin-top:56px;border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted)}
 .footer-in{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .footer-links{display:flex;flex-wrap:wrap;gap:6px 20px}
@@ -1285,6 +1297,21 @@ textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:va
   </section>
 </main>
 
+<!-- our-apps -->
+<section class="wrap our-apps" aria-label="Our apps">
+  <h2 data-i18n="ourAppsTitle">📱 تطبيقاتنا</h2>
+  <p class="apps-note" data-i18n="ourAppsNote">تطبيقاتنا المجانية من Dhikr Labs — حمّلها من Google Play أو كملف مباشر.</p>
+  <a class="home-link" href="https://dhikr-labs.github.io/" data-i18n="homePageLink">🏠 صفحة نور الذكر وتطبيقاتنا</a>
+  <div class="apps-grid">
+<div class="app-card"><strong data-i18n="appNoor">نور الذكر</strong><div class="app-links"><a href="https://play.google.com/store/apps/details?id=com.mfapps.nooralthikr" target="_blank" rel="noopener" data-i18n="playStore">Google Play</a><a href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/latest/download/NoorAlThikr.apk" data-i18n="directDownload">تحميل مباشر APK</a></div></div>
+<div class="app-card"><strong data-i18n="appTajweed">أحكام التجويد والمخارج</strong><div class="app-links"><a href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/Tajweed.apk" data-i18n="directDownload">تحميل مباشر APK</a></div></div>
+<div class="app-card"><strong data-i18n="appSort">فرز واكشف الصورة</strong><div class="app-links"><a href="https://play.google.com/store/apps/details?id=com.dhikrlabs.sortreveal" target="_blank" rel="noopener" data-i18n="playStore">Google Play</a><a href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/SortReveal.apk" data-i18n="directDownload">تحميل مباشر APK</a></div></div>
+<div class="app-card"><strong data-i18n="appTraffic">ازدحام المدينة</strong><div class="app-links"><a href="https://play.google.com/store/apps/details?id=com.dhikrlabs.trafficcity" target="_blank" rel="noopener" data-i18n="playStore">Google Play</a><a href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/TrafficCity.apk" data-i18n="directDownload">تحميل مباشر APK</a></div></div>
+<div class="app-card"><strong data-i18n="appShop">دفتر المحل: ديون ومبيعات</strong><div class="app-links"><a href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/ShopLedger.apk" data-i18n="directDownload">تحميل مباشر APK</a></div></div>
+<div class="app-card"><strong data-i18n="appSurvival">ساحة البقاء: قتال تعاوني</strong><div class="app-links"><a href="https://github.com/dhikr-labs/dhikr-labs.github.io/releases/download/apps-2026-12-31/SurvivalArena.apk" data-i18n="directDownload">تحميل مباشر APK</a></div></div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap footer-in">
     <div>
@@ -1425,6 +1452,7 @@ ar:{
   lifeWeeksHint:"كل نقطة أسبوع. الممتلئة هي الأسابيع التي عشتها، على افتراض عمر 90 سنة — اجعل الباقي يستحق.",
   otherTools:"أدوات أخرى قد تحتاجها",
   footerNote:"كل الأدوات تعمل داخل متصفحك — لا تُرفع ملفاتك إلى أي مكان.",
+  ourAppsTitle:"📱 تطبيقاتنا", ourAppsNote:"تطبيقاتنا المجانية من Dhikr Labs — حمّلها من Google Play أو كملف مباشر.", homePageLink:"🏠 صفحة نور الذكر وتطبيقاتنا", playStore:"Google Play", directDownload:"تحميل مباشر APK", appNoor:"نور الذكر", appTajweed:"أحكام التجويد والمخارج", appSort:"فرز واكشف الصورة", appTraffic:"ازدحام المدينة", appShop:"دفتر المحل: ديون ومبيعات", appSurvival:"ساحة البقاء: قتال تعاوني",
   errImage:"هذا الملف ليس صورة صالحة. اختر صورة JPG أو PNG أو WebP.",
   errProcess:"حدث خطأ أثناء المعالجة. جرّب ملفًا آخر.",
   errAge:"تاريخ الميلاد يجب أن يكون قبل تاريخ الحساب.",
@@ -1539,6 +1567,7 @@ en:{
   lifeWeeksHint:"Each dot is a week. Filled dots are the weeks you have lived, assuming a 90-year life — make the rest count.",
   otherTools:"Other tools you may need",
   footerNote:"Every tool runs inside your browser — your files are never uploaded anywhere.",
+  ourAppsTitle:"📱 Our apps", ourAppsNote:"Our free apps from Dhikr Labs — get them on Google Play or as a direct file.", homePageLink:"🏠 Noor Althikr & our apps homepage", playStore:"Google Play", directDownload:"Direct APK download", appNoor:"Noor Althikr", appTajweed:"Tajweed Rules & Makharij", appSort:"Sort & Reveal", appTraffic:"Traffic City", appShop:"Shop Ledger: Debts & Sales", appSurvival:"Survival Arena: Co-op Fight",
   errImage:"This file is not a valid image. Choose a JPG, PNG or WebP image.",
   errProcess:"Something went wrong while processing. Try another file.",
   errAge:"Date of birth must be before the calculation date.",
